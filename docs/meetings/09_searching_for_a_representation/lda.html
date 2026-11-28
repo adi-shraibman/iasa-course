@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LDA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="data_maps.js"></script><script src="common.js"></script>
+</head>
+<body data-prev-href="pca.html" data-prev-name="PCA" data-next-href="tsne.html" data-next-name="t-SNE">
+<header class="topbar"><nav><a class="home" href="index.html">Meeting 9</a><a href="pca.html">PCA</a><a href="lda.html">LDA</a><a href="tsne.html">t-SNE</a><a href="representations.html">The representations</a><a href="convolutions.html">Convolutions</a></nav></header>
+<main>
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <p class="eyebrow">Looking · linear discriminant analysis</p>
+    <h1>LDA</h1>
+    <p class="say">PCA: where the data <b>spreads</b> most. It ignores the labels.</p>
+    <p class="say">LDA: where the <b>classes</b> come apart most. It uses the labels.</p>
+  </div>
+  <figure class="demo"><canvas id="introCanvas" aria-label="two classes with the PCA and LDA directions"></canvas></figure>
+</div></div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Spread is not separation</h2>
+  <p class="say" style="max-width:none">Turn the line. When do the two classes' shadows come apart?</p>
+  <figure class="demo">
+    <div class="row">
+      <canvas id="ldaCanvas" aria-label="two classes and their projections"></canvas>
+      <div class="stack" style="flex:1 1 300px">
+        <span class="label">the shadows of the two classes on the line</span>
+        <canvas id="histCanvas" aria-label="histograms of the projections"></canvas>
+        <span class="label">for every angle: the spread (PCA) and the separation (LDA), each scaled to its maximum</span>
+        <canvas id="curveCanvas" aria-label="spread and separation for every angle"></canvas>
+        <p class="readout">angle <b id="aOut"></b> · separation <b id="jOut"></b></p>
+      </div>
+    </div>
+    <div class="controls">
+      <label for="ang">direction <input type="range" id="ang" min="0" max="179" value="30"></label>
+      <button id="pcaBtn">PCA's direction</button>
+      <button id="ldaBtn">LDA's direction</button>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>What LDA measures</h2>
+  <span class="math big">separation(w) = (m₁ − m₂)² / (s₁² + s₂²)</span>
+  <ul class="say" style="max-width:60ch">
+    <li>top: the class centres far apart</li>
+    <li>bottom: each class narrow</li>
+  </ul>
+</div></section>
+
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>LDA = make the classes round, then PCA on their centres</h2>
+    <ol class="say">
+      <li>Make every class round.</li>
+      <li>PCA on the centres.</li>
+      <li>Back.</li>
+    </ol>
+    <div class="deeper"><span>The same in linear algebra.</span><button data-go-deep="lda">↓ go deeper</button></div>
+  </div>
+  <figure class="demo">
+    <canvas id="roundCanvas" aria-label="three classes made round, and the line through their centres"></canvas>
+    <div class="controls" id="roundBtns">
+      <button data-st="0" class="on">the data</button><button data-st="1">1. make them round</button>
+      <button data-st="2">2. PCA on the centres</button><button data-st="3">3. back</button>
+    </div>
+  </figure>
+</div></div></section>
+
+<section class="slide" data-deep="lda"><div class="col">
+  <p class="deeptag">Going deeper · 1 of 4</p>
+  <h2>The spread inside the classes</h2>
+  <p class="say" style="max-width:60ch">Subtract from each point <b>its own class's</b> mean: <i>X</i><sub>in</sub>, and
+  <code>S = X<sub>in</sub>ᵀX<sub>in</sub> / n</code>. Then <code>wᵀSw</code> is the spread inside the classes.</p>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 1.</b> Two classes of the same size, <code>d = μ₁ − μ₂</code>. Prove that</p>
+    <span class="math">separation(w) = (m₁ − m₂)² / (s₁² + s₂²) = (wᵀd)² / (2 wᵀSw)</span>
+    <details><summary>Hint 1</summary><div>The mean of the shadows of class 1 is the shadow of its mean:
+    <code>m₁ = wᵀμ₁</code>. (The average of <code>wᵀxᵢ</code> is <code>wᵀ</code>(the average of
+    <code>xᵢ</code>).)</div></details>
+    <details><summary>Hint 2</summary><div>So <code>m₁ − m₂ = wᵀμ₁ − wᵀμ₂ = wᵀd</code>.</div></details>
+    <details><summary>Hint 3</summary><div><code>wᵀSw</code> averages the squared shadows (around their own
+    class mean) over all <i>n</i> points; half of the points are in each class, so
+    <code>wᵀSw = (s₁² + s₂²) / 2</code>. The factor 2 doesn't change which <i>w</i> is best.</div></details>
+  </div>
+</div></section>
+
+<section class="slide" data-deep="lda"><div class="col">
+  <p class="deeptag">Going deeper · 2 of 4</p>
+  <h2>If the classes were round</h2>
+  <p class="say" style="max-width:60ch">Round classes: <code>S = I</code>, so the separation is just <code>(wᵀd)² / 2</code>.</p>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 2.</b> Prove that, among unit vectors, <code>(wᵀd)²</code> is largest when <i>w</i>
+    points along <i>d</i>: the line through the two class centres.</p>
+    <details><summary>Hint 1</summary><div><code>wᵀd = ‖w‖ ‖d‖ cos θ</code>, where θ is the angle between
+    them.</div></details>
+    <details><summary>Hint 2</summary><div>With ‖w‖ = 1, <code>(wᵀd)² = ‖d‖² cos² θ ≤ ‖d‖²</code>.</div></details>
+    <details><summary>Hint 3</summary><div>Equality when cos θ = ±1: <i>w</i> along <i>d</i>. So for round
+    classes, the best direction is the obvious one, the line through the centres. With more classes: the
+    direction in which the centres are most spread out, which is PCA on the centres.</div></details>
+  </div>
+</div></section>
+
+<section class="slide" data-deep="lda"><div class="col">
+  <p class="deeptag">Going deeper · 3 of 4</p>
+  <h2>A formula for LDA's direction</h2>
+  <p class="say" style="max-width:60ch">Round, then the line through the centres, in one step: <code>w ∝ S⁻¹d</code>. Why?</p>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 3.</b> (a) Prove that <code>AᵀSA = I</code> (the classes really are round in the
+    <i>u</i> picture). (b) Prove that <code>AAᵀ = S⁻¹</code>. (c) Conclude that LDA's direction in the
+    original picture is <code>w ∝ S⁻¹d</code>.</p>
+    <details><summary>Hint 1</summary><div>(a) <code>SV = V·diag(λ)</code> and <code>VᵀV = I</code>, so
+    <code>VᵀSV = diag(λ)</code>; the squeezes on both sides divide it by λ.</div></details>
+    <details><summary>Hint 2</summary><div>(b) <code>AAᵀ = V·diag(1/λ)·Vᵀ</code>. Multiply it by
+    <code>S = V·diag(λ)·Vᵀ</code> and see what you get.</div></details>
+    <details><summary>Hint 3</summary><div>(c) A shadow in the <i>u</i> picture on a direction <i>r</i> is
+    <code>rᵀu = rᵀAᵀx = (Ar)ᵀx</code>: the shadow on the direction <code>w = Ar</code> in the original
+    picture. With <code>r ∝ Aᵀd</code>: <code>w ∝ AAᵀd = S⁻¹d</code>. Without the <code>S⁻¹</code> it would
+    be the line through the centres; <code>S⁻¹</code> is what turns it toward the directions in which the
+    classes are narrow.</div></details>
+  </div>
+</div></section>
+
+<section class="slide" data-deep="lda"><div class="col">
+  <p class="deeptag">Going deeper · 4 of 4</p>
+  <h2>Why at most classes − 1?</h2>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 4.</b> Why does that give at most <i>C</i> − 1 directions?</p>
+    <details><summary>Hint 1</summary><div>Two points lie on one line. Three points lie in one plane. Where do
+    <i>C</i> points lie?</div></details>
+    <details><summary>Hint 2</summary><div>Take one centre as the origin: the other <i>C</i> − 1 are vectors
+    from it, and they span a flat space of dimension at most <i>C</i> − 1.</div></details>
+    <details><summary>Hint 3</summary><div>Any direction perpendicular to that space gives all the centres
+    the same shadow, so the spread of the centres along it is 0: PCA on the centres finds at most
+    <i>C</i> − 1 directions with a spread above 0.</div></details>
+  </div>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>On the digits</h2>
+  <p class="say" style="max-width:none">The same 1,000 digits: PCA's two directions, and LDA's.</p>
+  <figure class="demo">
+    <div class="row">
+      <div class="stack"><span class="label">PCA: the widest directions</span><canvas id="mapP"></canvas></div>
+      <div class="stack"><span class="label">LDA: the most separating directions</span><canvas id="mapL"></canvas></div>
+      <div class="stack"><canvas id="prev" style="width:96px"></canvas><span class="label" id="cap">hover over a point</span></div>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>Why use it</h2>
+  <ul class="say" style="max-width:52ch">
+    <li><b>To see the classes:</b> the most separating view in 2-D.</li>
+    <li><b>Very few numbers:</b> classes − 1, and they keep what separates.</li>
+    <li><b>Before polynomial features:</b> 9 coordinates → 55 products.</li>
+    <li><b>Speed:</b> 9 numbers instead of 784.</li>
+  </ul>
+  <p class="say" style="max-width:52ch"><b>Careful:</b> it learns from the labels, so it can overfit. (PCA doesn't
+  use them.)</p>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>How to use it</h2>
+<pre><code>from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+
+lda = LinearDiscriminantAnalysis(n_components=9).fit(F_train, y_train)   # needs the labels
+Z_train = lda.transform(F_train)      # (n, 9): the new coordinates
+Z_val = lda.transform(F_val)</code></pre>
+  <ul class="say" style="max-width:60ch">
+    <li>At most classes − 1 directions.</li>
+    <li>It learns from the labels: training part only.</li>
+  </ul>
+  <div class="row" style="justify-content:space-between"><a href="pca.html">← PCA</a><a href="tsne.html">next page: t-SNE →</a></div>
+</div></section>
+
+<script>
+(() => {
+  const R = U.rng(11), A = 0.52, pts = [], lab = [];
+  for (let c = 0; c < 2; c++) for (let i = 0; i < 150; i++) {
+    const u = 2.6 * R.normal(), v = 0.45 * R.normal() + (c ? 0.75 : -0.75);
+    pts.push([u * Math.cos(A) - v * Math.sin(A), u * Math.sin(A) + v * Math.cos(A)]); lab.push(c);
+  }
+  const N = pts.length, col = [U.CLASS[0], U.CLASS[1]];
+  const proj = (deg) => { const t = deg * Math.PI / 180, w = [Math.cos(t), Math.sin(t)]; return pts.map((p) => p[0] * w[0] + p[1] * w[1]); };
+  const stats = (s) => { const m = [0, 0], q = [0, 0], n = [0, 0];
+    s.forEach((v, i) => { m[lab[i]] += v; n[lab[i]]++; }); m[0] /= n[0]; m[1] /= n[1];
+    s.forEach((v, i) => { q[lab[i]] += (v - m[lab[i]]) ** 2; }); q[0] /= n[0]; q[1] /= n[1]; return { m, q }; };
+  const sep = (deg) => { const { m, q } = stats(proj(deg)); return (m[0] - m[1]) ** 2 / (q[0] + q[1]); };
+  const spread = (deg) => { const s = proj(deg), mu = s.reduce((a, b) => a + b, 0) / N; return s.reduce((a, v) => a + (v - mu) ** 2, 0) / N; };
+  let bestP = 0, bestL = 0;
+  for (let d = 0; d < 180; d++) { if (spread(d) > spread(bestP)) bestP = d; if (sep(d) > sep(bestL)) bestL = d; }
+  let maxP = spread(bestP), maxL = sep(bestL);
+  const ic = document.getElementById("introCanvas");
+  function drawIntro() {
+    const S = Math.min(360, U.fit(ic.parentElement, 360)), g = U.hiDPI(ic, S, S), sc = S / 12, c0 = S / 2, X = (x) => c0 + x * sc, Y = (y) => c0 - y * sc;
+    g.fillStyle = U.css("--surface"); g.fillRect(0, 0, S, S); g.globalAlpha = 0.8;
+    pts.forEach((p, i) => { g.fillStyle = col[lab[i]]; g.beginPath(); g.arc(X(p[0]), Y(p[1]), 2.4, 0, 7); g.fill(); }); g.globalAlpha = 1;
+    [[bestP, true, "PCA"], [bestL, false, "LDA"]].forEach(([d, dash, name]) => { const t = d * Math.PI / 180, w = [Math.cos(t), Math.sin(t)];
+      g.strokeStyle = U.css("--ink"); g.lineWidth = 2; g.setLineDash(dash ? [6, 5] : []); g.beginPath(); g.moveTo(X(-5.5 * w[0]), Y(-5.5 * w[1])); g.lineTo(X(5.5 * w[0]), Y(5.5 * w[1])); g.stroke(); g.setLineDash([]);
+      g.fillStyle = U.css("--ink"); g.font = "600 13px " + U.css("--font-head"); g.fillText(name, X(5.2 * w[0]) + 6, Y(5.2 * w[1]) + (dash ? -6 : 14)); });
+  }
+  drawIntro(); window.addEventListener("resize", drawIntro);
+
+  const cv = document.getElementById("ldaCanvas"), hc = document.getElementById("histCanvas"), cc = document.getElementById("curveCanvas"), sl = document.getElementById("ang");
+  function draw() {
+    const deg = +sl.value, t = deg * Math.PI / 180, w = [Math.cos(t), Math.sin(t)], s = proj(deg);
+    const S = Math.min(380, U.fit(cv.parentElement, 380)), ctx = U.hiDPI(cv, S, S), sc = S / 12, c0 = S / 2;
+    const X = (x) => c0 + x * sc, Y = (y) => c0 - y * sc;
+    ctx.fillStyle = U.css("--surface"); ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = U.css("--muted"); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(-9 * w[0]), Y(-9 * w[1])); ctx.lineTo(X(9 * w[0]), Y(9 * w[1])); ctx.stroke();
+    ctx.globalAlpha = 0.85;
+    pts.forEach((p, i) => { ctx.fillStyle = col[lab[i]]; ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 2.5, 0, 7); ctx.fill(); });
+    pts.forEach((p, i) => { ctx.fillStyle = col[lab[i]]; ctx.beginPath(); ctx.arc(X(s[i] * w[0]), Y(s[i] * w[1]), 1.8, 0, 7); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    // histograms of the shadows
+    const W = Math.min(440, U.fit(hc.parentElement, 440)), H = 120, g = U.hiDPI(hc, W, H), nb = 40, lo = -7, hi = 7;
+    g.fillStyle = U.css("--surface"); g.fillRect(0, 0, W, H);
+    const counts = [new Array(nb).fill(0), new Array(nb).fill(0)];
+    s.forEach((v, i) => { const b = Math.floor((v - lo) / (hi - lo) * nb); if (b >= 0 && b < nb) counts[lab[i]][b]++; });
+    const cmax = Math.max(...counts[0], ...counts[1], 1), bw = (W - 16) / nb;
+    g.globalAlpha = 0.6;
+    [0, 1].forEach((c) => { g.fillStyle = col[c]; counts[c].forEach((n, b) => { const h = n / cmax * (H - 24); g.fillRect(8 + b * bw, H - 16 - h, bw - 1, h); }); });
+    g.globalAlpha = 1; g.strokeStyle = U.css("--line"); g.beginPath(); g.moveTo(8, H - 16); g.lineTo(W - 8, H - 16); g.stroke();
+    // the two curves
+    const CW = W, CH = 130, k = U.hiDPI(cc, CW, CH), l = 8, b = 20, px = (d) => l + d / 180 * (CW - 2 * l), py = (v) => CH - b - v * (CH - b - 8);
+    k.fillStyle = U.css("--surface"); k.fillRect(0, 0, CW, CH);
+    k.strokeStyle = U.css("--line"); k.beginPath(); k.moveTo(l, CH - b); k.lineTo(CW - l, CH - b); k.stroke();
+    k.fillStyle = U.css("--muted"); k.font = "11px " + U.css("--font-mono"); k.textAlign = "center";
+    [0, 45, 90, 135, 180].forEach((d) => k.fillText(d + "°", Math.min(CW - 16, Math.max(14, px(d))), CH - 5));
+    [[spread, maxP, U.css("--muted"), "spread"], [sep, maxL, U.css("--accent"), "separation"]].forEach(([f, m, c, name], j) => {
+      k.strokeStyle = c; k.lineWidth = 2; k.setLineDash(j ? [] : [5, 4]); k.beginPath();
+      for (let d = 0; d <= 180; d++) d ? k.lineTo(px(d), py(f(d % 180) / m)) : k.moveTo(px(d), py(f(d) / m)); k.stroke(); k.setLineDash([]);
+      k.fillStyle = c; k.textAlign = "left"; k.fillText(name, px(j ? bestL : bestP) + 6, j ? 16 : 30);
+    });
+    k.strokeStyle = U.css("--mark"); k.lineWidth = 1.5; k.beginPath(); k.moveTo(px(deg), 8); k.lineTo(px(deg), CH - b); k.stroke();
+    document.getElementById("aOut").textContent = deg + "°";
+    document.getElementById("jOut").textContent = sep(deg).toFixed(2);
+  }
+  sl.addEventListener("input", draw);
+  document.getElementById("pcaBtn").onclick = () => { sl.value = bestP; draw(); };
+  document.getElementById("ldaBtn").onclick = () => { sl.value = bestL; draw(); };
+  window.addEventListener("resize", draw); draw();
+
+  // ---------- make the classes round, then PCA on the centres
+  (() => {
+    const R3 = U.rng(21), th = 0.5, ax = 2.4, bx = 0.5, cs = [[-0.9, -1.7], [0.3, 0.2], [0.7, 1.9]], P = [], L = [];
+    const toX = (u) => { const a = ax * u[0], b = bx * u[1]; return [a * Math.cos(th) - b * Math.sin(th) + 0.6, a * Math.sin(th) + b * Math.cos(th) - 0.3]; };
+    cs.forEach((c, k) => { for (let i = 0; i < 70; i++) { P.push(toX([c[0] + R3.normal(), c[1] + R3.normal()])); L.push(k); } });
+    const n = P.length, mu = [0, 0]; P.forEach((p) => { mu[0] += p[0] / n; mu[1] += p[1] / n; });
+    const cm = [0, 1, 2].map((k) => { const q = P.filter((_, i) => L[i] === k); return [q.reduce((a, p) => a + p[0], 0) / q.length, q.reduce((a, p) => a + p[1], 0) / q.length]; });
+    let s00 = 0, s01 = 0, s11 = 0; P.forEach((p, i) => { const a = p[0] - cm[L[i]][0], b = p[1] - cm[L[i]][1]; s00 += a * a / n; s01 += a * b / n; s11 += b * b / n; });
+    const tr = s00 + s11, dt = s00 * s11 - s01 * s01, la = tr / 2 + Math.sqrt(tr * tr / 4 - dt), lb = tr / 2 - Math.sqrt(tr * tr / 4 - dt);
+    let e1 = Math.abs(s01) > 1e-12 ? [la - s11, s01] : [1, 0]; const nn = Math.hypot(...e1); e1 = [e1[0] / nn, e1[1] / nn]; const e2 = [-e1[1], e1[0]];
+    const round = (p) => { const a = p[0] - mu[0], b = p[1] - mu[1]; return [(a * e1[0] + b * e1[1]) / Math.sqrt(la), (a * e2[0] + b * e2[1]) / Math.sqrt(lb)]; };
+    const unround = (u) => { const a = u[0] * Math.sqrt(la), b = u[1] * Math.sqrt(lb); return [mu[0] + a * e1[0] + b * e2[0], mu[1] + a * e1[1] + b * e2[1]]; };
+    // PCA on the three centres, in the round picture
+    const rc = cm.map(round), rm = [(rc[0][0] + rc[1][0] + rc[2][0]) / 3, (rc[0][1] + rc[1][1] + rc[2][1]) / 3];
+    let c00 = 0, c01 = 0, c11 = 0; rc.forEach((c) => { const a = c[0] - rm[0], b = c[1] - rm[1]; c00 += a * a; c01 += a * b; c11 += b * b; });
+    const t2 = c00 + c11, d2 = c00 * c11 - c01 * c01, lc = t2 / 2 + Math.sqrt(t2 * t2 / 4 - d2);
+    let r = Math.abs(c01) > 1e-12 ? [lc - c11, c01] : [1, 0]; const rn = Math.hypot(...r); r = [r[0] / rn, r[1] / rn];
+    // LDA's direction in the original picture: the shadow on r in the round picture is the shadow on w = A r
+    let w = [e1[0] * r[0] / Math.sqrt(la) + e2[0] * r[1] / Math.sqrt(lb), e1[1] * r[0] / Math.sqrt(la) + e2[1] * r[1] / Math.sqrt(lb)];
+    const wn = Math.hypot(...w); w = [w[0] / wn, w[1] / wn];
+    const pos = (p, st) => st === 0 || st === 3 ? p : round(p);
+    const rc2 = document.getElementById("roundCanvas"); let from = 0, to = 0, t = 1, raf = null;
+    function draw() {
+      const e = t * t * (3 - 2 * t), S = Math.min(380, U.fit(rc2.parentElement, 380)), g = U.hiDPI(rc2, S, S);
+      const zoom = (st) => (st === 1 || st === 2) ? 3.6 : 6.5, half = zoom(from) + (zoom(to) - zoom(from)) * e, sc = S / (2 * half);
+      const ctr = (st) => (st === 1 || st === 2) ? [0, 0] : mu, c0 = [ctr(from)[0] + (ctr(to)[0] - ctr(from)[0]) * e, ctr(from)[1] + (ctr(to)[1] - ctr(from)[1]) * e];
+      const X = (x) => S / 2 + (x - c0[0]) * sc, Y = (y) => S / 2 - (y - c0[1]) * sc;
+      const at = (p) => { const A = pos(p, from), B = pos(p, to); return [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e]; };
+      g.fillStyle = U.css("--surface"); g.fillRect(0, 0, S, S);
+      g.globalAlpha = 0.6; P.forEach((p, i) => { const q = at(p); g.fillStyle = U.CLASS[L[i]]; g.beginPath(); g.arc(X(q[0]), Y(q[1]), 2.4, 0, 7); g.fill(); }); g.globalAlpha = 1;
+      cm.forEach((c, k) => { const q = at(c); g.fillStyle = U.CLASS[k]; g.strokeStyle = U.css("--surface"); g.lineWidth = 2; g.beginPath(); g.arc(X(q[0]), Y(q[1]), 7, 0, 7); g.fill(); g.stroke(); });
+      // two lines in the round picture: the centres' widest direction (solid) and its perpendicular (dashed:
+      // all the points whose shadow on the solid line is the same). In step 3 they move back with the points.
+      const rp = [-r[1], r[0]], lines = [[[rm[0] - 6 * r[0], rm[1] - 6 * r[1]], [rm[0] + 6 * r[0], rm[1] + 6 * r[1]], false],
+                                         [[rm[0] - 6 * rp[0], rm[1] - 6 * rp[1]], [rm[0] + 6 * rp[0], rm[1] + 6 * rp[1]], true]];
+      const lpos = (u, st) => st === 3 ? unround(u) : u;
+      if (to >= 2) {
+        const fade = (to === 2 && from < 2) || (to === 3 && from < 2) ? e : 1;     // appear, unless they were already there
+        const move = from === 2 && to === 3;                                        // step 2 -> 3: they move back with the points
+        g.globalAlpha = fade;
+        lines.forEach(([A0, B0, dash]) => {
+          const P2 = (u) => move ? [u[0] + (unround(u)[0] - u[0]) * e, u[1] + (unround(u)[1] - u[1]) * e] : lpos(u, to);
+          const A = P2(A0), B = P2(B0);
+          if (to === 3 && !dash) { g.globalAlpha = move ? fade * (1 - e) : 0; }   // back in the original picture: the solid line fades out
+          else g.globalAlpha = fade;
+          g.strokeStyle = U.css("--ink"); g.lineWidth = 2; g.setLineDash(dash ? [6, 5] : []); g.beginPath(); g.moveTo(X(A[0]), Y(A[1])); g.lineTo(X(B[0]), Y(B[1])); g.stroke(); g.setLineDash([]); });
+        g.globalAlpha = 1; g.font = "600 13px " + U.css("--font-head");
+        const label = (txt, y, col) => { const wd = g.measureText(txt).width; g.fillStyle = U.css("--surface"); g.globalAlpha = 0.85;
+          g.fillRect(4, y - 13, wd + 8, 18); g.globalAlpha = 1; g.fillStyle = col; g.fillText(txt, 8, y); };
+        if (to === 2) { label("— the centres' widest direction", 18, U.css("--ink")); label("- - one line of equal shadows (through the middle)", 36, U.css("--ink")); }
+        if (to === 3 && e > 0.95) {
+          g.strokeStyle = U.css("--ink"); g.lineWidth = 3.5; g.beginPath(); g.moveTo(X(mu[0] - 7 * w[0]), Y(mu[1] - 7 * w[1])); g.lineTo(X(mu[0] + 7 * w[0]), Y(mu[1] + 7 * w[1])); g.stroke();
+          P.forEach((p, i) => { const sh = (p[0] - mu[0]) * w[0] + (p[1] - mu[1]) * w[1];      // every point's shadow on LDA's direction
+            g.fillStyle = U.CLASS[L[i]]; g.globalAlpha = 0.9; g.beginPath(); g.arc(X(mu[0] + sh * w[0]), Y(mu[1] + sh * w[1]), 3.2, 0, 7); g.fill(); });
+          g.globalAlpha = 1;
+          label("thick line: LDA's direction, with every point's shadow on it", 18, U.css("--ink"));
+          label("- - the same line: points with the same LDA coordinate", 36, U.css("--ink"));
+        }
+      }
+    }
+    const go = (st) => { if (st === to) return; if (raf) cancelAnimationFrame(raf); from = to; to = st; const t0 = performance.now(); t = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0;
+      document.querySelectorAll("#roundBtns button").forEach((b) => b.classList.toggle("on", +b.dataset.st === st));
+      const step = (now) => { if (t < 1) t = Math.min(1, (now - t0) / 800); draw(); if (t < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step); };
+    document.querySelectorAll("#roundBtns button").forEach((b) => b.onclick = () => go(+b.dataset.st));
+    window.addEventListener("resize", draw); draw();
+  })();
+
+  const M = DATA.maps, thumbs = U.u8(M.thumbs);
+  const maps = [["mapP", M.pca], ["mapL", M.lda]];
+  const drawMaps = () => maps.forEach(([id, p]) => { const c = document.getElementById(id); const pw = c.parentElement.parentElement.clientWidth; U.scatter(c, p, M.labels, { w: pw < 700 ? Math.min(400, pw) : Math.min(400, pw / 2 - 70), h: 340 }); });
+  drawMaps(); window.addEventListener("resize", drawMaps);
+  maps.forEach(([id]) => U.hoverDigits(document.getElementById(id), thumbs, M.labels, document.getElementById("prev"), document.getElementById("cap")));
+})();
+</script>
+
+</main>
+</body>
+</html>

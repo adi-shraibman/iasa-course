@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The representations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="data_digits.js"></script><script src="common.js"></script>
+</head>
+<body data-prev-href="tsne.html" data-prev-name="t-SNE" data-next-href="convolutions.html" data-next-name="Convolutions">
+<header class="topbar"><nav><a class="home" href="index.html">Meeting 9</a><a href="pca.html">PCA</a><a href="lda.html">LDA</a><a href="tsne.html">t-SNE</a><a href="representations.html">The representations</a><a href="convolutions.html">Convolutions</a></nav></header>
+<main>
+<div class="wide picker" style="padding-top:10px">
+  <div class="controls" style="padding:8px 12px; background:var(--surface); border:1px solid var(--line); border-radius:10px">
+    <span>digit</span><span id="digitBtns" class="controls" style="gap:4px"></span>
+    <button id="otherBtn">another one</button>
+    <button id="moveBtn">move it 3 px</button>
+    <button id="turnBtn">turn it 180°</button>
+  </div>
+</div>
+
+<section class="slide"><div class="col">
+  <p class="eyebrow">Describing · sections 1–9 of the notebook</p>
+  <h1>The representations we tried</h1>
+  <p class="say">Each one: another way of looking at the same 784 pixels.</p>
+  <p class="say">Use the bar above: choose a digit, <b>move</b> it, <b>turn</b> it.</p>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Ink and symmetry</h2>
+  <p class="say" style="max-width:none">How much ink, and how different from its mirror image. <b>3 numbers · 28%</b></p>
+  <figure class="demo" style="display:inline-flex; margin:8px 0 6px; padding:10px 18px">
+    <p class="readout" id="inkOut" style="font-size:15px; margin:0"></p>
+  </figure>
+  <figure class="demo" style="margin-top:6px">
+    <div class="row" id="symRowLR" style="align-items:center"></div>
+    <div class="row" id="symRowTB" style="align-items:center"></div>
+  </figure>
+  <p class="say" style="max-width:none">asymmetry = (the ink in the difference) / (the ink in the digit): <b>0</b> = symmetric, <b>2</b> = no overlap at all.</p>
+</div></section>
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>Row and column sums</h2>
+    <p class="say">The ink in every row, and in every column.</p><p class="say"><b>Rows 72% · columns 44% · both 82%</b></p>
+  </div>
+  <figure class="demo"><canvas id="sumsCanvas"></canvas></figure>
+</div></div></section>
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>Statistics of the profiles</h2>
+    <p class="say">Describe the profile's <b>shape</b>, not its place.</p><p class="say" style="font-size:1rem; color:var(--muted)">Hover over a statistic to see what it measures.</p><p class="say"><b>22 numbers · 89%</b></p>
+  </div>
+  <figure class="demo"><div class="tablewrap"><table id="statsTable"></table></div></figure>
+</div></div></section>
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>Strokes per row and column</h2>
+    <p class="say">How many pieces of ink does each row cross?</p><p class="say"><b>56 numbers · 85%</b></p>
+  </div>
+  <figure class="demo"><canvas id="strokesCanvas"></canvas></figure>
+</div></div></section>
+<section class="slide"><div class="wide">
+  <h2>Sums at four angles</h2>
+  <p class="say" style="max-width:none">Look from four angles: side, above, 45°, 135°. <b>166 numbers · 89%</b></p>
+  <figure class="demo"><div class="row" id="angleRow"></div></figure>
+</div></section>
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>The ink cloud and its holes</h2>
+    <p class="say">The ink as a cloud: its long axis, its width, its holes.</p><p class="say"><b>5 numbers · 53%</b></p>
+    <p class="readout" id="cloudOut"></p>
+  </div>
+  <figure class="demo"><canvas id="cloudCanvas"></canvas></figure>
+</div></div></section>
+<section class="slide"><div class="wide">
+  <h2>Singular values</h2>
+  <p class="say" style="max-width:none">A digit and its 180° turn have the <b>same</b> singular values. <b>28 numbers · 35%</b></p>
+  <figure class="demo"><div class="row"><div class="row" id="svImgs" style="gap:10px"></div><canvas id="svCanvas" style="flex:1 1 320px"></canvas></div></figure>
+</div></section>
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>All the results</h2>
+    <style>.compact td,.compact th{padding:4px 10px}</style><div class="tablewrap"><table class="compact">
+    <tr><th>representation</th><th>numbers</th><th>validation</th></tr>
+    <tr><td>raw pixels (the baseline)</td><td class="num">784</td><td class="num">90.3%</td></tr>
+    <tr><td>ink + symmetry</td><td class="num">3</td><td class="num">28.3%</td></tr>
+    <tr><td>row sums</td><td class="num">28</td><td class="num">72.0%</td></tr>
+    <tr><td>column sums</td><td class="num">28</td><td class="num">44.4%</td></tr>
+    <tr><td>row and column sums</td><td class="num">56</td><td class="num">81.7%</td></tr>
+    <tr><td>statistics of the profiles and of their changes</td><td class="num">22</td><td class="num">88.9%</td></tr>
+    <tr><td>singular values</td><td class="num">28</td><td class="num">34.7%</td></tr>
+    <tr><td>strokes per row and column</td><td class="num">56</td><td class="num">85.1%</td></tr>
+    <tr><td>sums at 4 angles</td><td class="num">166</td><td class="num">89.3%</td></tr>
+    <tr><td>the ink cloud and the holes</td><td class="num">5</td><td class="num">53.1%</td></tr>
+    <tr><td><b>all the views together</b></td><td class="num">258</td><td class="num"><b>95.2%</b></td></tr>
+    <tr><td>all the views + the profile statistics</td><td class="num">280</td><td class="num">95.4%</td></tr>
+    <tr><td>profile statistics + polynomial features</td><td class="num">276</td><td class="num">91.5%</td></tr>
+    <tr><td>pixels → PCA 50</td><td class="num">50</td><td class="num">89.9%</td></tr>
+    <tr><td>pixels → LDA 9</td><td class="num">9</td><td class="num">87.0%</td></tr>
+    <tr><td><b>pixels → PCA 40 → polynomial features</b></td><td class="num">861</td><td class="num"><b>95.1%</b></td></tr>
+  </table></div>
+  </div>
+  <div>
+    <div class="riddle">
+      <p>🧩 <b>Design one.</b> Choose a digit pair that the representations mix up (4 and 9? 3 and 5?). Look
+      at a few of each with the bar above. What would <i>you</i> measure to tell them apart? Write it as a
+      function in the notebook, and test it on the pair.</p>
+    </div>
+    <div class="row" style="justify-content:space-between"><a href="tsne.html">← t-SNE</a><a href="convolutions.html">next page: convolutions →</a></div>
+  </div>
+</div></div></section>
+
+<script>
+(() => {
+  const D = DATA.digits.map((d) => ({ label: d.label, x: Float32Array.from(U.u8(d.px), (v) => v / 255) }));
+  let which = 6, other = 0, moved = false, turned = false;
+
+  const transform = (x) => {
+    let y = Float32Array.from(x);
+    if (moved) { const z = new Float32Array(784); for (let r = 3; r < 28; r++) for (let c = 3; c < 28; c++) z[r * 28 + c] = y[(r - 3) * 28 + c - 3]; y = z; }
+    if (turned) y = y.reverse();
+    return y;
+  };
+  const rowsOf = (x) => Array.from({ length: 28 }, (_, r) => { let s = 0; for (let c = 0; c < 28; c++) s += x[r * 28 + c]; return s; });
+  const colsOf = (x) => Array.from({ length: 28 }, (_, c) => { let s = 0; for (let r = 0; r < 28; r++) s += x[r * 28 + c]; return s; });
+  function stats(v) {
+    const tot = v.reduce((a, b) => a + b, 0) + 1e-9, w = v.map((u) => u / tot);
+    const mean = w.reduce((a, u, i) => a + u * i, 0);
+    const sd = Math.sqrt(w.reduce((a, u, i) => a + u * (i - mean) ** 2, 0)) + 1e-9;
+    const sk = w.reduce((a, u, i) => a + u * (i - mean) ** 3, 0) / sd ** 3, ku = w.reduce((a, u, i) => a + u * (i - mean) ** 4, 0) / sd ** 4;
+    const on = v.map((u) => u > 0), first = on.indexOf(true), last = on.lastIndexOf(true);
+    const mu = v.reduce((a, b) => a + b, 0) / v.length, sdv = Math.sqrt(v.reduce((a, u) => a + (u - mu) ** 2, 0) / v.length);
+    const d = v.slice(1).map((u, i) => u - v[i]), s = d.map(Math.sign);
+    let bumps = 0; for (let i = 1; i < s.length; i++) if (s[i] - s[i - 1] < 0) bumps++;
+    const dm = d.reduce((a, b) => a + b, 0) / d.length;
+    return [Math.max(...v), mu, sdv, sd, sk, ku, first < 0 ? 0 : last - first + 1,
+            d.reduce((a, u) => a + Math.abs(u), 0), Math.max(...d.map(Math.abs)), Math.sqrt(d.reduce((a, u) => a + (u - dm) ** 2, 0) / d.length), bumps];
+  }
+  const surf = () => U.css("--surface"), ink = () => U.css("--ink"), mut = () => U.css("--muted"), acc = () => U.css("--accent"), mark = () => U.css("--mark");
+  const imgCanvas = (x, px, label) => { const d = document.createElement("div"); d.className = "stack";
+    const c = document.createElement("canvas"); c.style.width = px + "px"; U.drawImage(c, x, 28, 28, { vmax: 1 });
+    const s = document.createElement("span"); s.className = "label"; s.textContent = label; d.append(c, s); return d; };
+  // draw a digit into a 2-D context at (ox, oy), each pixel s x s
+  const blit = (g, x, ox, oy, s) => { for (let i = 0; i < 784; i++) { const v = Math.round(255 * x[i]); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(ox + (i % 28) * s, oy + Math.floor(i / 28) * s, s + 0.5, s + 0.5); } };
+
+  // singular values: square roots of the eigenvalues of A^T A (Jacobi rotations)
+  function singularValues(x) {
+    const n = 28, M = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => { let s = 0; for (let k = 0; k < n; k++) s += x[k * n + i] * x[k * n + j]; return s; }));
+    for (let sweep = 0; sweep < 30; sweep++) {
+      let off = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += M[i][j] ** 2;
+      if (off < 1e-12) break;
+      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
+        if (Math.abs(M[p][q]) < 1e-14) continue;
+        const th = (M[q][q] - M[p][p]) / (2 * M[p][q]), t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1)), c = 1 / Math.sqrt(t * t + 1), s = t * c;
+        for (let k = 0; k < n; k++) { const a = M[k][p], b = M[k][q]; M[k][p] = c * a - s * b; M[k][q] = s * a + c * b; }
+        for (let k = 0; k < n; k++) { const a = M[p][k], b = M[q][k]; M[p][k] = c * a - s * b; M[q][k] = s * a + c * b; }
+      }
+    }
+    return M.map((r, i) => Math.sqrt(Math.max(0, r[i]))).sort((a, b) => b - a);
+  }
+  // holes: background pixels that can't reach the border
+  function holes(mask) {
+    const seen = new Uint8Array(784), q = [];
+    for (let i = 0; i < 28; i++) for (const p of [i, 27 * 28 + i, i * 28, i * 28 + 27]) if (!mask[p] && !seen[p]) { seen[p] = 1; q.push(p); }
+    while (q.length) { const p = q.pop(), r = Math.floor(p / 28), c = p % 28;
+      for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (rr < 0 || rr > 27 || cc < 0 || cc > 27) continue;
+        const k = rr * 28 + cc; if (!mask[k] && !seen[k]) { seen[k] = 1; q.push(k); } } }
+    const lab = new Int16Array(784); let n = 0;
+    for (let p = 0; p < 784; p++) if (!mask[p] && !seen[p]) { n++; const st = [p]; seen[p] = 1;
+      while (st.length) { const u = st.pop(); lab[u] = n; const r = Math.floor(u / 28), c = u % 28;
+        for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const rr = r + dr, cc = c + dc; if (rr < 0 || rr > 27 || cc < 0 || cc > 27) continue;
+          const k = rr * 28 + cc; if (!mask[k] && !seen[k]) { seen[k] = 1; st.push(k); } } } }
+    return { n, lab };
+  }
+
+  function render() {
+    const x = transform(D[which * 2 + other].x);
+    // ---- ink and symmetry
+    const lr = new Float32Array(784), tb = new Float32Array(784), dl = new Float32Array(784), dt = new Float32Array(784);
+    let inkSum = 0, sl = 0, st = 0;
+    for (let r = 0; r < 28; r++) for (let c = 0; c < 28; c++) { const i = r * 28 + c, a = x[i];
+      lr[i] = x[r * 28 + 27 - c]; tb[i] = x[(27 - r) * 28 + c]; dl[i] = Math.abs(a - lr[i]); dt[i] = Math.abs(a - tb[i]); inkSum += a; sl += dl[i]; st += dt[i]; }
+    const out = (txt) => { const p = document.createElement("p"); p.className = "readout"; p.style.fontSize = "15px"; p.innerHTML = txt; return p; };
+    document.getElementById("symRowLR").replaceChildren(imgCanvas(x, 104, "the digit"), imgCanvas(lr, 104, "mirror, left–right"), imgCanvas(dl, 104, "the difference"),
+      out(`left–right asymmetry <b>${(sl / inkSum).toFixed(2)}</b>`));
+    document.getElementById("inkOut").innerHTML = `ink (the sum of all the pixels) <b>${inkSum.toFixed(1)}</b>`;
+    document.getElementById("symRowTB").replaceChildren(imgCanvas(x, 104, "the digit"), imgCanvas(tb, 104, "mirror, top–bottom"), imgCanvas(dt, 104, "the difference"),
+      out(`top–bottom asymmetry <b>${(st / inkSum).toFixed(2)}</b>`));
+
+    // ---- sums
+    const rows = rowsOf(x), cols = colsOf(x), sc = document.getElementById("sumsCanvas");
+    const s = 10, W = 28 * s + 150, H = 28 * s + 110, g = U.hiDPI(sc, W, H);
+    g.fillStyle = surf(); g.fillRect(0, 0, W, H); blit(g, x, 10, 10, s);
+    const mx = 20;
+    g.fillStyle = acc(); rows.forEach((v, r) => g.fillRect(28 * s + 18, 10 + r * s + 1, v / mx * 120, s - 2));
+    cols.forEach((v, c) => g.fillRect(10 + c * s + 1, 28 * s + 18, s - 2, v / mx * 80));
+    g.fillStyle = mut(); g.font = "11px " + U.css("--font-mono"); g.fillText("row sums", 28 * s + 18, 8 + 28 * s); g.fillText("column sums", 10, H - 4);
+
+    // ---- statistics
+    const names = ["largest value", "mean", "standard deviation", "spread (of the position)", "skewness", "kurtosis", "width", "total change", "largest jump", "std of the changes", "bumps"];
+    const a = stats(rows), b = stats(cols), base = D[which * 2 + other].x;
+    const a0 = stats(rowsOf(base)), b0 = stats(colsOf(base));
+    const cell = (v, v0) => `<td class="num"${Math.abs(v - v0) > 0.01 * (Math.abs(v0) + 0.1) ? ' style="color:var(--mark)"' : ""}>${Number.isInteger(v) ? v : v.toFixed(2)}</td>`;
+    document.getElementById("statsTable").innerHTML = `<tr><th>statistic</th><th>of the rows</th><th>of the columns</th></tr>` +
+      names.map((nm, i) => `<tr><td><span class="stat" tabindex="0" data-i="${i}">${nm}</span></td>${cell(a[i], a0[i])}${cell(b[i], b0[i])}</tr>`).join("") +
+      `<tr><td colspan="3" class="label">orange: different from the digit as it was (before moving or turning)</td></tr>`;
+
+    // ---- strokes
+    const mask = Array.from(x, (v) => v > 0.5), kc = document.getElementById("strokesCanvas"), s2 = 12, W2 = 28 * s2 + 60, H2 = 28 * s2 + 40, k = U.hiDPI(kc, W2, H2);
+    k.fillStyle = surf(); k.fillRect(0, 0, W2, H2);
+    const pal = [U.CLASS[0], U.CLASS[1], U.CLASS[2], U.CLASS[3]];
+    for (let r = 0; r < 28; r++) { let n = 0, inRun = false;
+      for (let c = 0; c < 28; c++) { const m = mask[r * 28 + c]; if (m && !inRun) n++; inRun = m;
+        k.fillStyle = m ? pal[(n - 1) % 4] : (x[r * 28 + c] > 0.05 ? U.css("--line") : surf()); k.fillRect(10 + c * s2, 10 + r * s2, s2 - 0.5, s2 - 0.5); }
+      k.fillStyle = n ? ink() : mut(); k.font = "11px " + U.css("--font-mono"); k.fillText(String(n), 10 + 28 * s2 + 8, 10 + r * s2 + s2 - 1); }
+    for (let c = 0; c < 28; c++) { let n = 0, inRun = false; for (let r = 0; r < 28; r++) { const m = mask[r * 28 + c]; if (m && !inRun) n++; inRun = m; }
+      k.fillStyle = n ? ink() : mut(); k.textAlign = "center"; k.fillText(String(n), 10 + c * s2 + s2 / 2, 10 + 28 * s2 + 16); k.textAlign = "left"; }
+
+    // ---- four angles
+    const diag = [], anti = [];
+    for (let kk = -27; kk <= 27; kk++) { let s1 = 0, s3 = 0; for (let r = 0; r < 28; r++) { const c = r + kk; if (c >= 0 && c < 28) { s1 += x[r * 28 + c]; s3 += x[r * 28 + 27 - c]; } } diag.push(s1); anti.push(s3); }
+    const ar = document.getElementById("angleRow"); ar.replaceChildren();
+    [["from the side: rows", rows], ["from above: columns", cols], ["45°: diagonals", diag], ["135°: anti-diagonals", anti]].forEach(([t, v]) => {
+      const d = document.createElement("div"); d.className = "stack"; const c = document.createElement("canvas");
+      const w = 200, h = 110, gg = U.hiDPI(c, w, h); gg.fillStyle = surf(); gg.fillRect(0, 0, w, h);
+      const bw = (w - 10) / v.length, m = Math.max(...v, 1);
+      gg.fillStyle = acc(); v.forEach((u, i) => { const hh = u / m * (h - 14); gg.fillRect(5 + i * bw, h - 4 - hh, Math.max(1, bw - 0.6), hh); });
+      const sp = document.createElement("span"); sp.className = "label"; sp.textContent = t + " (" + v.length + ")"; d.append(c, sp); ar.append(d); });
+
+    // ---- ink cloud and holes
+    let m0 = 0, rr = 0, cc = 0; for (let i = 0; i < 784; i++) { m0 += x[i]; rr += x[i] * Math.floor(i / 28); cc += x[i] * (i % 28); }
+    rr /= m0; cc /= m0; let srr = 0, scc = 0, src = 0;
+    for (let i = 0; i < 784; i++) { const r = Math.floor(i / 28) - rr, c = (i % 28) - cc; srr += x[i] * r * r; scc += x[i] * c * c; src += x[i] * r * c; }
+    srr /= m0; scc /= m0; src /= m0;
+    const tr = srr + scc, det = srr * scc - src * src, l1 = tr / 2 + Math.sqrt(Math.max(0, tr * tr / 4 - det)), l2 = tr / 2 - Math.sqrt(Math.max(0, tr * tr / 4 - det));
+    const ang = 0.5 * Math.atan2(2 * src, scc - srr);            // the long axis, in image (column, row) coordinates
+    const H3 = holes(mask), cv = document.getElementById("cloudCanvas"), s3 = 10, W3 = 28 * s3 + 20, g3 = U.hiDPI(cv, W3, W3);
+    g3.fillStyle = surf(); g3.fillRect(0, 0, W3, W3); blit(g3, x, 10, 10, s3);
+    const hc = [U.CLASS[2], U.CLASS[1], U.CLASS[4]];
+    for (let p = 0; p < 784; p++) if (H3.lab[p]) { g3.fillStyle = hc[(H3.lab[p] - 1) % 3]; g3.globalAlpha = 0.75; g3.fillRect(10 + (p % 28) * s3, 10 + Math.floor(p / 28) * s3, s3, s3); }
+    g3.globalAlpha = 1; g3.strokeStyle = mark(); g3.lineWidth = 2.5;
+    g3.beginPath(); g3.ellipse(10 + (cc + 0.5) * s3, 10 + (rr + 0.5) * s3, 2 * Math.sqrt(l1) * s3, 2 * Math.sqrt(Math.max(l2, 1e-6)) * s3, ang, 0, 7); g3.stroke();
+    g3.beginPath(); g3.moveTo(10 + (cc + 0.5) * s3 - Math.cos(ang) * 2 * Math.sqrt(l1) * s3, 10 + (rr + 0.5) * s3 - Math.sin(ang) * 2 * Math.sqrt(l1) * s3);
+    g3.lineTo(10 + (cc + 0.5) * s3 + Math.cos(ang) * 2 * Math.sqrt(l1) * s3, 10 + (rr + 0.5) * s3 + Math.sin(ang) * 2 * Math.sqrt(l1) * s3); g3.stroke();
+    document.getElementById("cloudOut").innerHTML = `long axis: eigenvalue <b>${l1.toFixed(1)}</b><br>across: eigenvalue <b>${l2.toFixed(1)}</b><br>
+      ratio (round = 1) <b>${(l2 / l1).toFixed(2)}</b><br>slant of the long axis <b>${(-ang * 180 / Math.PI).toFixed(0)}°</b><br>holes <b>${H3.n}</b>`;
+
+    // ---- singular values
+    const xt = Float32Array.from(x).reverse(), sv1 = singularValues(x), sv2 = singularValues(xt);
+    document.getElementById("svImgs").replaceChildren(imgCanvas(x, 96, "the digit"), imgCanvas(xt, 96, "turned 180°"));
+    const svc = document.getElementById("svCanvas"), W4 = Math.min(460, U.fit(svc.parentElement, 680) - 240), H4 = 170, g4 = U.hiDPI(svc, Math.max(260, W4), H4), W4b = Math.max(260, W4);
+    g4.fillStyle = surf(); g4.fillRect(0, 0, W4b, H4);
+    const bw = (W4b - 40) / 28, m4 = sv1[0] * 1.05;
+    for (let i = 0; i < 28; i++) { const h1 = sv1[i] / m4 * (H4 - 30), h2 = sv2[i] / m4 * (H4 - 30);
+      g4.fillStyle = acc(); g4.fillRect(30 + i * bw, H4 - 18 - h1, bw * 0.45, h1);
+      g4.fillStyle = mark(); g4.fillRect(30 + i * bw + bw * 0.45, H4 - 18 - h2, bw * 0.45, h2); }
+    g4.fillStyle = mut(); g4.font = "11px " + U.css("--font-mono"); g4.fillText("1st", 28, H4 - 4); g4.fillText("28th", W4b - 40, H4 - 4);
+    g4.fillStyle = acc(); g4.fillText("■ the digit", W4b - 170, 14); g4.fillStyle = mark(); g4.fillText("■ turned 180°", W4b - 90, 14);
+  }
+
+  // ---- an explanation for every statistic: hover over its name (or tap it)
+  const EXPLAIN = [
+    ["largest value", "<code>max v<sub>i</sub></code>", "The most ink in a single row. A thin stroke crossing each row (a 1) gives a small value; a long horizontal bar (the top of a 7, the bottom of a 2) a large one."],
+    ["mean", "<code>(v<sub>1</sub> + … + v<sub>28</sub>) / 28</code>", "The average ink per row: the total ink divided by 28. It says how much ink there is, not where."],
+    ["standard deviation", "<code>√( average of (v<sub>i</sub> − mean)² )</code>", "How much the row sums differ from row to row. The same ink in every row gives 0; bars and gaps give a large value."],
+    ["spread (of the position)", "<code>σ = √( Σ w<sub>i</sub> (i − μ)² )</code>, with w<sub>i</sub> = v<sub>i</sub> / total and μ = Σ w<sub>i</sub> i",
+     "How far the ink is, on average, from the middle of the ink: is the digit tall or short? Moving the digit up or down doesn't change it."],
+    ["skewness", "<code>Σ w<sub>i</sub> (i − μ)³ / σ³</code>",
+     "Which side is heavy. Rows are counted from the top, so a positive value means the bulk of the ink is high with a thin tail below (a 9: loop on top, stem below); a negative value the opposite (a 6). 0: balanced."],
+    ["kurtosis", "<code>Σ w<sub>i</sub> (i − μ)⁴ / σ⁴</code>",
+     "How the ink fills its height. The 4th power makes far rows count a lot. Flat (the same ink in every row): 1.8. Bell-shaped: 3. Two separate bumps: below 1.8 (two equal bumps: 1). One sharp peak with thin tails: above 3. The spread says how wide; the kurtosis says how evenly."],
+    ["width", "<code>last row with ink − first row with ink + 1</code>", "The digit's height in rows (for the columns: its width). Changes only if moving pushes the digit off the image."],
+    ["total change", "<code>Σ |v<sub>i+1</sub> − v<sub>i</sub>|</code>", "How much the profile goes up and down, in total. One smooth bump gives twice its height; a bumpy profile much more."],
+    ["largest jump", "<code>max |v<sub>i+1</sub> − v<sub>i</sub>|</code>", "The sharpest step between two neighbouring rows: where a horizontal bar starts or ends."],
+    ["std of the changes", "<code>standard deviation of v<sub>i+1</sub> − v<sub>i</sub></code>", "Are the steps all similar (smooth), or a few big ones and many small ones (sharp bars)?"],
+    ["bumps", "number of times the profile goes down after going up", "Roughly the number of peaks. A 3 has peaks at its top, middle and bottom bars; a 1 has almost none."],
+  ];
+  const pop = document.createElement("div"); pop.className = "statpop"; pop.hidden = true; document.body.append(pop);
+  const showPop = (el) => { const [name, formula, text] = EXPLAIN[+el.dataset.i];
+    pop.innerHTML = `<b>${name}</b><div class="f">${formula}</div><p>${text}</p><p class="label">For the columns: the same, from left to right.</p>`;
+    pop.hidden = false; const r = el.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight;
+    let left = r.left - w - 16; if (left < 8) left = Math.min(window.innerWidth - w - 8, r.left);
+    let top = Math.min(window.innerHeight - h - 60, Math.max(8, r.top - 10)); if (left === r.left || left > r.left - w) top = r.bottom + 6;
+    pop.style.left = left + "px"; pop.style.top = top + "px"; };
+  const st = document.getElementById("statsTable");
+  st.addEventListener("mouseover", (e) => { const el = e.target.closest(".stat"); if (el) showPop(el); });
+  st.addEventListener("mouseleave", () => { pop.hidden = true; });
+  st.addEventListener("focusin", (e) => { const el = e.target.closest(".stat"); if (el) showPop(el); });
+  st.addEventListener("focusout", () => { pop.hidden = true; });
+  st.addEventListener("click", (e) => { const el = e.target.closest(".stat"); if (el) showPop(el); });
+
+  const btns = document.getElementById("digitBtns");
+  for (let d = 0; d < 10; d++) { const b = document.createElement("button"); b.textContent = d; b.className = d === which ? "on" : "";
+    b.onclick = () => { which = d; other = 0; btns.querySelectorAll("button").forEach((x, i) => x.classList.toggle("on", i === d)); render(); }; btns.append(b); }
+  document.getElementById("otherBtn").onclick = () => { other = 1 - other; render(); };
+  const tog = (id, f) => { const b = document.getElementById(id); b.onclick = () => { f(); b.classList.toggle("on"); render(); }; };
+  tog("moveBtn", () => { moved = !moved; }); tog("turnBtn", () => { turned = !turned; });
+  render(); window.addEventListener("resize", render);
+})();
+</script>
+
+</main>
+</body>
+</html>

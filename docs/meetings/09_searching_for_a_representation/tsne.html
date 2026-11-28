@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>t-SNE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="data_maps.js"></script><script src="common.js"></script>
+</head>
+<body data-prev-href="lda.html" data-prev-name="LDA" data-next-href="representations.html" data-next-name="The representations">
+<header class="topbar"><nav><a class="home" href="index.html">Meeting 9</a><a href="pca.html">PCA</a><a href="lda.html">LDA</a><a href="tsne.html">t-SNE</a><a href="representations.html">The representations</a><a href="convolutions.html">Convolutions</a></nav></header>
+<main>
+<section class="slide"><div class="col">
+  <p class="eyebrow">Looking · t-distributed stochastic neighbour embedding</p>
+  <h1>t-SNE</h1>
+  <p class="say">A map, not a projection: <b>neighbours</b> in 784 dimensions stay neighbours in the picture.</p>
+  <ol class="say">
+    <li>Find each digit's neighbours.</li>
+    <li>Start at random places.</li>
+    <li>Pull neighbours together, push the rest apart. Repeat.</li>
+  </ol>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Watch it form</h2>
+  <p class="say" style="max-width:none">1,000 digits. t-SNE never sees the colours.</p>
+  <figure class="demo">
+    <div class="row">
+      <canvas id="anim"></canvas>
+      <div class="stack"><canvas id="prevA" style="width:96px"></canvas><span class="label" id="capA">hover over a point</span></div>
+    </div>
+    <div class="controls">
+      <button id="play">Play</button>
+      <label for="frame">step <input type="range" id="frame" min="0" max="1000" step="10" value="1000"></label>
+      <span class="readout">iteration <b id="itOut">1000</b></span>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>Reading the map</h2>
+  <ul class="say" style="max-width:50ch">
+    <li>✓ groups: digits that look alike</li>
+    <li>✓ a point in the wrong group: a doubtful digit</li>
+    <li>✗ distances between groups</li>
+    <li>✗ sizes of groups</li>
+    <li>✗ the axes</li>
+  </ul>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>The perplexity</h2>
+  <p class="say" style="max-width:none">How many neighbours count.</p>
+  <figure class="demo">
+    <div class="row">
+      <canvas id="perp"></canvas>
+      <div class="stack"><canvas id="prevP" style="width:96px"></canvas><span class="label" id="capP">hover over a point</span></div>
+    </div>
+    <div class="controls" id="perpBtns">
+      <span>perplexity</span>
+      <button data-p="5">5</button><button data-p="30" class="on">30</button><button data-p="100">100</button>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>Two questions</h2>
+  <div class="riddle">
+    <p>🧩 <b>Explore.</b> In the map with perplexity 30, find a few points that sit inside a group of
+    another colour. Look at each digit. Would a person mislabel it? Which pair of digits mixes most, and
+    does that agree with the confusions of the notebook?</p>
+  </div>
+  <div class="riddle">
+    <p>🧩 <b>Riddle.</b> t-SNE separates the digits much better than PCA or LDA with two numbers. So why
+    don't we use its two coordinates as features for the classifier?</p>
+    <details><summary>Hint 1</summary><div>What would you do with a new digit, from the validation set,
+    after the map is made?</div></details>
+    <details><summary>Hint 2</summary><div>PCA and LDA learn a rule (directions) that can be applied to any
+    new point. t-SNE learns no rule: it only moves the points it was given.</div></details>
+    <details><summary>Hint 3</summary><div>To place a new digit you would have to run t-SNE again with it
+    included, which changes the whole map, and lets the validation digits shape the representation. So:
+    t-SNE is for <b>looking</b>, never for features.</div></details>
+  </div>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>How to use it</h2>
+<pre><code>from sklearn.manifold import TSNE
+from sklearn.decomposition import PCA
+
+F_small = F_train[:2000]                         # a few thousand points: it's slow
+F_small = PCA(50).fit_transform(F_small)         # optional: faster, usually the same picture
+Z = TSNE(n_components=2, perplexity=30, random_state=0).fit_transform(F_small)   # (2000, 2): only for a plot</code></pre>
+  <p class="say" style="max-width:60ch">For looking only.</p>
+  <div class="row" style="justify-content:space-between"><a href="lda.html">← LDA</a><a href="representations.html">next page: the representations →</a></div>
+</div></section>
+
+<script>
+(() => {
+  const M = DATA.maps, thumbs = U.u8(M.thumbs), frames = M.frames;
+  // normalise every frame to the same box, so the animation is about shape, not scale
+  const norm = (xy) => { let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    xy.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+    const s = Math.max(x1 - x0, y1 - y0) / 2 || 1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    return xy.map(([x, y]) => [(x - cx) / s, (y - cy) / s]); };
+  const F = frames.map((f) => ({ it: f.it, xy: norm(f.xy) }));
+  const at = (it) => {                       // positions at iteration it, interpolated between saved frames
+    let k = 0; while (k < F.length - 2 && F[k + 1].it < it) k++;
+    const a = F[k], b = F[k + 1], t = Math.max(0, Math.min(1, (it - a.it) / (b.it - a.it)));
+    const e = t * t * (3 - 2 * t);
+    return a.xy.map((p, i) => [p[0] + (b.xy[i][0] - p[0]) * e, p[1] + (b.xy[i][1] - p[1]) * e]);
+  };
+  const anim = document.getElementById("anim"), fr = document.getElementById("frame");
+  const size = () => ({ w: Math.min(520, U.fit(anim.parentElement, 520)), h: 400 });
+  let itNow = 1000;                                   // the iteration shown (the slider snaps to steps of 10)
+  const drawA = () => { const it = itNow;
+    U.scatter(anim, at(it), M.labels, { ...size(), tags: it >= 400, bounds: [-1.02, 1.02, -1.02, 1.02] });
+    document.getElementById("itOut").textContent = Math.round(it); };
+  fr.addEventListener("input", () => { itNow = +fr.value; drawA(); });
+  let playing = null;
+  document.getElementById("play").onclick = () => {
+    if (playing) { cancelAnimationFrame(playing); playing = null; document.getElementById("play").textContent = "Play"; return; }
+    if (itNow >= 1000) itNow = 0;
+    document.getElementById("play").textContent = "Pause";
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // about 13 seconds in all, slowest where the map changes most: iterations per second at each stage
+    const rate = (it) => reduce ? 400 : it < 250 ? 45 : it < 400 ? 50 : 150;
+    let last = performance.now();
+    const step = (now = performance.now()) => { const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      itNow = Math.min(1000, itNow + rate(itNow) * dt); fr.value = Math.round(itNow / 10) * 10; drawA();
+      if (itNow < 1000) playing = requestAnimationFrame(step); else { playing = null; document.getElementById("play").textContent = "Play"; } };
+    last = performance.now(); playing = requestAnimationFrame(step);
+  };
+  drawA(); window.addEventListener("resize", drawA);
+  U.hoverDigits(anim, thumbs, M.labels, document.getElementById("prevA"), document.getElementById("capA"));
+
+  const pc = document.getElementById("perp");
+  let perp = "30";
+  const drawP = () => U.scatter(pc, M.tsne[perp], M.labels, { w: Math.min(520, U.fit(pc.parentElement, 520)), h: 400 });
+  document.querySelectorAll("#perpBtns button").forEach((b) => b.onclick = () => {
+    perp = b.dataset.p; document.querySelectorAll("#perpBtns button").forEach((x) => x.classList.toggle("on", x === b)); drawP(); });
+  drawP(); window.addEventListener("resize", drawP);
+  U.hoverDigits(pc, thumbs, M.labels, document.getElementById("prevP"), document.getElementById("capP"));
+})();
+</script>
+
+</main>
+</body>
+</html>

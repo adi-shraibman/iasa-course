@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="data_digits.js"></script><script src="data_pca.js"></script><script src="data_maps.js"></script><script src="common.js"></script>
+</head>
+<body data-prev-href="index.html" data-prev-name="All pages" data-next-href="lda.html" data-next-name="LDA">
+<header class="topbar"><nav><a class="home" href="index.html">Meeting 9</a><a href="pca.html">PCA</a><a href="lda.html">LDA</a><a href="tsne.html">t-SNE</a><a href="representations.html">The representations</a><a href="convolutions.html">Convolutions</a></nav></header>
+<main>
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <p class="eyebrow">Looking · principal component analysis</p>
+    <h1>PCA</h1>
+    <p class="say">Look at the data's <b>shadow</b> on a line, or a plane. PCA picks the directions where the
+    shadow is <b>widest</b>.</p>
+    <p class="say">It gives a <b>new basis</b> <i>v</i>₁, <i>v</i>₂, …: perpendicular, from the widest down.</p>
+  </div>
+  <figure class="demo">
+    <canvas id="basisCanvas" aria-label="a cloud of points with its two principal directions"></canvas>
+  </figure>
+</div></div></section>
+
+<section class="slide"><div class="wide">
+  <h2>The shadow on a line</h2>
+  <p class="say" style="max-width:none">Turn the line. Where are the shadows widest?</p>
+  <figure class="demo" id="proj">
+    <div class="row">
+      <canvas id="projCanvas" aria-label="points and their projections on a line"></canvas>
+      <div class="stack" style="flex:1 1 280px">
+        <canvas id="varCanvas" aria-label="the spread of the projections for every angle"></canvas>
+        <p class="readout">angle <b id="angleOut">0°</b> · spread of the shadows (their average square) <b id="varOut">0</b></p>
+      </div>
+    </div>
+    <div class="controls">
+      <label for="angle">direction <input type="range" id="angle" min="0" max="179" value="100"></label>
+      <button id="bestBtn">Show v₁</button>
+      <button id="secondBtn">Show v₁ and v₂</button>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>New coordinates</h2>
+    <p class="say">A point's new coordinates are its shadows on <i>v</i>₁ and <i>v</i>₂:</p>
+    <span class="math big">z₁ = v₁ᵀ(x − mean)<br>z₂ = v₂ᵀ(x − mean)</span>
+    <p class="say">And back:</p>
+    <span class="math big">x = mean + z₁v₁ + z₂v₂</span>
+    <div class="deeper"><span>Why an eigenvector? Only linear algebra.</span><button data-go-deep="eig">↓ go deeper</button></div>
+  </div>
+  <figure class="demo">
+    <canvas id="coordCanvas" aria-label="a point and its new coordinates"></canvas>
+    <p class="readout" id="coordOut">point at a point</p>
+  </figure>
+</div></div></section>
+
+<section class="slide" data-deep="eig"><div class="col">
+  <p class="deeptag">Going deeper · 1 of 4</p>
+  <h2>All the shadows at once: Xw</h2>
+  <p class="say" style="max-width:60ch">The centred points are the rows of <i>X</i>. Then <code>Xw</code> lists all the shadows, and
+  the spread is <code>‖Xw‖² / n</code>.</p>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 1.</b> Prove that <code>spread(w) = wᵀ M w</code>, with the <i>d</i> × <i>d</i> matrix
+    <code>M = XᵀX / n</code>.</p>
+    <details><summary>Hint 1</summary><div>For any vector <i>u</i>, <code>‖u‖² = uᵀu</code>.</div></details>
+    <details><summary>Hint 2</summary><div><code>(Xw)ᵀ = wᵀXᵀ</code>.</div></details>
+    <details><summary>Hint 3</summary><div><code>‖Xw‖² = (Xw)ᵀ(Xw) = wᵀXᵀXw = wᵀ(XᵀX)w</code>; divide by
+    <i>n</i>. So the whole question "which direction has the widest shadow?" is about one matrix, <i>M</i>.
+    (Statisticians call <i>M</i> the covariance matrix of the data; we won't need the name.)</div></details>
+  </div>
+</div></section>
+
+<section class="slide" data-deep="eig"><div class="col">
+  <p class="deeptag">Going deeper · 2 of 4</p>
+  <h2>Symmetric, and never negative</h2>
+  <p class="say" style="max-width:60ch"><code>M = XᵀX / n</code> is symmetric, so its eigenvectors are an orthonormal basis.</p>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 2.</b> Prove that every eigenvalue of <i>M</i> is ≥ 0. And what does an eigenvalue 0
+    mean for the data?</p>
+    <details><summary>Hint 1</summary><div>If <code>Mv = λv</code> with <i>v</i> a unit vector, compute
+    <code>vᵀMv</code> in two ways.</div></details>
+    <details><summary>Hint 2</summary><div><code>vᵀMv = λ vᵀv = λ</code>, and by riddle 1
+    <code>vᵀMv = ‖Xv‖² / n</code>.</div></details>
+    <details><summary>Hint 3</summary><div>So <code>λ = ‖Xv‖² / n ≥ 0</code>: an eigenvalue <b>is</b> the
+    spread of the shadows on its eigenvector. λ = 0 means every point has shadow 0 on <i>v</i>: the data
+    doesn't move at all in that direction. (In MNIST: the corner pixels, always black.) And on the slide
+    "from an ellipse to a circle", the typical distance along <i>v</i><sub>i</sub> is
+    <i>d</i><sub>i</sub> = √λ<sub>i</sub>.</div></details>
+  </div>
+</div></section>
+
+<section class="slide" data-deep="eig"><div class="col">
+  <p class="deeptag">Going deeper · 3 of 4</p>
+  <h2>The widest direction is an eigenvector</h2>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 3.</b> Order the eigenvalues λ₁ ≥ λ₂ ≥ … ≥ λ<sub>d</sub>. Prove that the largest value of
+    <code>wᵀMw</code> over unit vectors <i>w</i> is λ₁, reached at <i>w</i> = <i>v</i>₁.</p>
+    <details><summary>Hint 1</summary><div>Write <i>w</i> in the basis of the eigenvectors:
+    <code>w = a₁v₁ + … + a<sub>d</sub>v<sub>d</sub></code>. Since the <i>v</i>'s are an orthonormal basis and
+    <i>w</i> is a unit vector, <code>a₁² + … + a<sub>d</sub>² = 1</code>.</div></details>
+    <details><summary>Hint 2</summary><div><code>Mw = a₁λ₁v₁ + … + a<sub>d</sub>λ<sub>d</sub>v<sub>d</sub></code>.
+    Multiply by <code>wᵀ</code> on the left, using <code>vᵢᵀvᵢ = 1</code> and <code>vᵢᵀvⱼ = 0</code>.</div></details>
+    <details><summary>Hint 3</summary><div><code>wᵀMw = λ₁a₁² + … + λ<sub>d</sub>a<sub>d</sub>² ≤ λ₁(a₁² + … +
+    a<sub>d</sub>²) = λ₁</code>, with equality at <i>w</i> = <i>v</i>₁. The same argument among the vectors
+    perpendicular to <i>v</i>₁ gives <i>v</i>₂, and so on.</div></details>
+  </div>
+</div></section>
+
+<section class="slide" data-deep="eig"><div class="col">
+  <p class="deeptag">Going deeper · 4 of 4</p>
+  <h2>The new coordinates don't overlap</h2>
+  <p class="say" style="max-width:60ch"><code>Xv₁</code> lists everybody's first coordinate, <code>Xv₂</code> everybody's second.</p>
+  <div class="riddle">
+    <p>🧩 <b>Riddle 4.</b> Prove that <code>z⁽¹⁾</code> and <code>z⁽²⁾</code> are perpendicular vectors.</p>
+    <details><summary>Hint 1</summary><div><code>z⁽¹⁾ᵀz⁽²⁾ = (Xv₁)ᵀ(Xv₂) = v₁ᵀ(XᵀX)v₂</code>.</div></details>
+    <details><summary>Hint 2</summary><div><code>XᵀX v₂ = nλ₂v₂</code>.</div></details>
+    <details><summary>Hint 3</summary><div><code>v₁ᵀ(nλ₂v₂) = nλ₂ v₁ᵀv₂ = 0</code>. That's what
+    "uncorrelated" means here: the first coordinate carries no linear information about the second, so every
+    new coordinate says something the others don't.</div></details>
+  </div>
+  <pre><code>Xc = X - X.mean(axis=0)                      # centre
+lam, V = np.linalg.eigh(Xc.T @ Xc / len(Xc))  # eigenvalues (ascending) and eigenvectors (columns)
+V = V[:, ::-1][:, :k]                         # the k largest: v₁ … v_k
+Z = Xc @ V                                    # the new coordinates, (n, k)</code></pre>
+</div></section>
+
+<section class="slide"><div class="wide"><div class="cols">
+  <div>
+    <h2>From an ellipse to a circle</h2>
+    <p class="say">PCA turns the ellipse so it lies along the axes.</p>
+    <p class="say">Squeezing each axis to the same size makes it a circle: <b>whitening</b>.</p>
+  </div>
+  <figure class="demo">
+    <canvas id="ellCanvas" aria-label="the cloud, step by step, from an ellipse to a circle"></canvas>
+    <div class="controls" id="ellBtns">
+      <button data-st="0" class="on">the data</button><button data-st="1">1. centre</button>
+      <button data-st="2">2. turn</button><button data-st="3">3. squeeze</button>
+    </div>
+  </figure>
+</div></div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Whitening or StandardScaler?</h2>
+  <p class="say" style="max-width:none">StandardScaler stretches each <b>original</b> axis. Whitening turns first, then stretches.</p>
+  <figure class="demo">
+    <div class="row" style="justify-content:space-around">
+      <div class="stack"><span class="label">the data, centred</span><canvas id="ssC0"></canvas></div>
+      <div class="stack"><span class="label">StandardScaler</span><canvas id="ssC1"></canvas></div>
+      <div class="stack"><span class="label">PCA + squeeze (whitening)</span><canvas id="ssC2"></canvas></div>
+    </div>
+    <figcaption>The colour of a point follows its first PCA coordinate, so you can follow each point from
+    picture to picture.</figcaption>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>PCA on digits</h2>
+  <p class="say" style="max-width:none">Each basis vector is a picture of 784 pixels.</p>
+  <figure class="demo">
+    <div class="row" id="eigenRow"></div>
+  </figure>
+  <span class="math big">x = mean + z₁v₁ + z₂v₂ + … + z₇₈₄v₇₈₄</span>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>How many coordinates do we need?</h2>
+  <p class="say" style="max-width:none">Rebuild a digit from its first <i>k</i> coordinates.</p>
+  <figure class="demo">
+    <div class="row">
+      <div class="stack"><span class="label">the digit</span><canvas id="origCanvas" style="width:140px"></canvas></div>
+      <div class="stack"><span class="label" id="recLabel">from k coordinates</span><canvas id="recCanvas" style="width:140px"></canvas></div>
+      <div class="stack" style="flex:1 1 300px"><canvas id="evrCanvas" aria-label="cumulative spread kept"></canvas></div>
+    </div>
+    <div class="controls">
+      <label for="k">coordinates <input type="range" id="k" min="0" max="50" value="10"></label>
+      <span class="readout">k = <b id="kOut">10</b> · spread kept <b id="keptOut"></b></span>
+      <label for="digitPick">digit <select id="digitPick"></select></label>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>Why use it</h2>
+  <ul class="say" style="max-width:52ch">
+    <li><b>To see the data:</b> 784 dimensions → 2.</li>
+    <li><b>Before polynomial features:</b> 40 coordinates → 861 products; 784 pixels → over 300,000.</li>
+    <li><b>Few examples:</b> fewer features, less overfitting.</li>
+    <li><b>Speed:</b> 50 numbers instead of 784.</li>
+  </ul>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>How to use it</h2>
+<pre><code>from sklearn.decomposition import PCA
+
+pca = PCA(n_components=50).fit(F_train)   # learn the mean and v₁ … v₅₀ (training only)
+Z_train = pca.transform(F_train)           # (n, 50): the new coordinates
+Z_val = pca.transform(F_val)</code></pre>
+  <ul class="say" style="max-width:60ch">
+    <li><b>Scale first</b> (<code>StandardScaler</code>): PCA chases the widest spread, so a feature in big
+    units wins just because of its units.</li>
+    <li>Learn it from the training part only.</li>
+    <li>It doesn't know the labels.</li>
+  </ul>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Look before you work</h2>
+  <p class="say" style="max-width:none">1,000 digits, on <i>v</i>₁ and <i>v</i>₂. Hover to see one.</p>
+  <figure class="demo">
+    <div class="row">
+      <canvas id="pcaMap"></canvas>
+      <div class="stack"><canvas id="pcaPrev" style="width:112px"></canvas><span class="label" id="pcaCap">hover over a point</span></div>
+    </div>
+  </figure>
+</div></section>
+
+<script>
+(() => {
+  // ---------- the 2-D cloud
+  const R = U.rng(3), N = 200, a0 = 0.62, pts = [];
+  for (let i = 0; i < N; i++) { const u = 2.2 * R.normal(), v = 0.75 * R.normal();
+    pts.push([u * Math.cos(a0) - v * Math.sin(a0) + 1.2, u * Math.sin(a0) + v * Math.cos(a0) + 0.8]); }
+  const mean = [pts.reduce((s, p) => s + p[0], 0) / N, pts.reduce((s, p) => s + p[1], 0) / N];
+  const C = [[0, 0], [0, 0]];
+  pts.forEach((p) => { const a = p[0] - mean[0], b = p[1] - mean[1]; C[0][0] += a * a / N; C[0][1] += a * b / N; C[1][1] += b * b / N; });
+  const varAt = (deg) => { const t = deg * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); return c * c * C[0][0] + 2 * c * s * C[0][1] + s * s * C[1][1]; };
+  let best = 0; for (let d = 0; d < 180; d += 0.5) if (varAt(d) > varAt(best)) best = d;
+  const tb = best * Math.PI / 180, v1 = [Math.cos(tb), Math.sin(tb)], v2 = [-v1[1], v1[0]];
+  const l1 = varAt(best), l2 = varAt(best + 90);
+  // a square canvas showing the plane from -5.5 to 5.5 around (1, 0.8)
+  const plane = (canvas, maxS) => { const S = Math.min(maxS, U.fit(canvas.parentElement, maxS)), ctx = U.hiDPI(canvas, S, S), sc = S / 11.5;
+    const X = (x) => S / 2 + (x - 1) * sc, Y = (y) => S / 2 - (y - 0.8) * sc;
+    ctx.fillStyle = U.css("--surface"); ctx.fillRect(0, 0, S, S);
+    ctx.strokeStyle = U.css("--line"); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(X(0), 0); ctx.lineTo(X(0), S); ctx.moveTo(0, Y(0)); ctx.lineTo(S, Y(0)); ctx.stroke();
+    ctx.fillStyle = U.css("--muted"); ctx.font = "11px " + U.css("--font-mono"); ctx.fillText("0", X(0) + 4, Y(0) + 13);
+    return { ctx, X, Y, S, sc }; };
+  const arrow = (ctx, x0, y0, x1, y1, col, label) => { const a = Math.atan2(y1 - y0, x1 - x0);
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - 10 * Math.cos(a - 0.4), y1 - 10 * Math.sin(a - 0.4)); ctx.lineTo(x1 - 10 * Math.cos(a + 0.4), y1 - 10 * Math.sin(a + 0.4)); ctx.fill();
+    ctx.font = "600 14px " + U.css("--font-head"); ctx.fillText(label, x1 + 6 * Math.cos(a) + 4, y1 + 6 * Math.sin(a) + 4); };
+  const dots = (ctx, X, Y) => { ctx.fillStyle = U.css("--accent"); ctx.globalAlpha = 0.55; pts.forEach((p) => { ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 2.6, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1; };
+
+  // slide 1: the basis
+  const bc = document.getElementById("basisCanvas");
+  function drawBasis() { const { ctx, X, Y } = plane(bc, 360); dots(ctx, X, Y);
+    const m = U.css("--mark"), f = 2;
+    arrow(ctx, X(mean[0]), Y(mean[1]), X(mean[0] + f * Math.sqrt(l1) * v1[0]), Y(mean[1] + f * Math.sqrt(l1) * v1[1]), m, "v₁");
+    arrow(ctx, X(mean[0]), Y(mean[1]), X(mean[0] + f * Math.sqrt(l2) * v2[0]), Y(mean[1] + f * Math.sqrt(l2) * v2[1]), m, "v₂");
+    ctx.fillStyle = U.css("--ink"); ctx.beginPath(); ctx.arc(X(mean[0]), Y(mean[1]), 4.5, 0, 7); ctx.fill();
+    ctx.font = "12px " + U.css("--font-mono"); ctx.fillText("mean", X(mean[0]) + 8, Y(mean[1]) + 16); }
+  drawBasis(); window.addEventListener("resize", drawBasis);
+
+  // slide 2: the shadow on a line
+  const pc = document.getElementById("projCanvas"), vc = document.getElementById("varCanvas"), slider = document.getElementById("angle");
+  let second = false;
+  function drawProj() {
+    const deg = +slider.value, t = deg * Math.PI / 180, w = [Math.cos(t), Math.sin(t)], { ctx, X, Y } = plane(pc, 340);
+    const P = (s) => [mean[0] + s * w[0], mean[1] + s * w[1]];
+    ctx.strokeStyle = U.css("--muted"); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(X(P(-9)[0]), Y(P(-9)[1])); ctx.lineTo(X(P(9)[0]), Y(P(9)[1])); ctx.stroke();
+    if (second) { const q = [-w[1], w[0]]; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(X(mean[0] - 9 * q[0]), Y(mean[1] - 9 * q[1])); ctx.lineTo(X(mean[0] + 9 * q[0]), Y(mean[1] + 9 * q[1])); ctx.stroke(); ctx.setLineDash([]); }
+    const sh = pts.map((p) => (p[0] - mean[0]) * w[0] + (p[1] - mean[1]) * w[1]);
+    ctx.strokeStyle = U.css("--line"); ctx.lineWidth = 1; pts.forEach((p, i) => { const q = P(sh[i]); ctx.beginPath(); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(q[0]), Y(q[1])); ctx.stroke(); });
+    dots(ctx, X, Y);
+    ctx.fillStyle = U.css("--mark"); sh.forEach((s) => { const q = P(s); ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 2.2, 0, 7); ctx.fill(); });
+    const VW = Math.min(420, U.fit(vc.parentElement, 420)), VH = 180, g = U.hiDPI(vc, VW, VH), l = 34, b = 26;
+    const vmax = l1 * 1.1, px = (d) => l + d / 180 * (VW - l - 8), py = (v) => VH - b - v / vmax * (VH - b - 10);
+    g.fillStyle = U.css("--surface"); g.fillRect(0, 0, VW, VH);
+    g.strokeStyle = U.css("--line"); g.beginPath(); g.moveTo(l, VH - b); g.lineTo(VW - 8, VH - b); g.moveTo(l, 8); g.lineTo(l, VH - b); g.stroke();
+    g.fillStyle = U.css("--muted"); g.font = "11px " + U.css("--font-mono"); g.textAlign = "center";
+    [0, 45, 90, 135, 180].forEach((d) => g.fillText(d + "°", px(d), VH - 8)); g.textAlign = "right";
+    [0, 2, 4].forEach((v) => { if (v < vmax) g.fillText(v, l - 5, py(v) + 4); });
+    g.strokeStyle = U.css("--accent"); g.lineWidth = 2; g.beginPath(); for (let d = 0; d <= 180; d++) d ? g.lineTo(px(d), py(varAt(d))) : g.moveTo(px(d), py(varAt(d))); g.stroke();
+    g.fillStyle = U.css("--mark"); g.beginPath(); g.arc(px(deg), py(varAt(deg)), 5, 0, 7); g.fill();
+    document.getElementById("angleOut").textContent = deg + "°"; document.getElementById("varOut").textContent = varAt(deg).toFixed(2);
+  }
+  slider.addEventListener("input", () => { second = false; drawProj(); });
+  document.getElementById("bestBtn").onclick = () => { slider.value = Math.round(best); second = false; drawProj(); };
+  document.getElementById("secondBtn").onclick = () => { slider.value = Math.round(best); second = true; drawProj(); };
+  const dragTo = (e) => { const r = pc.getBoundingClientRect(), sc = r.width / 11.5, cx = r.width / 2 + (mean[0] - 1) * sc, cy = r.height / 2 - (mean[1] - 0.8) * sc;
+    let d = Math.atan2(cy - (e.clientY - r.top), e.clientX - r.left - cx) * 180 / Math.PI; d = ((d % 180) + 180) % 180; slider.value = Math.round(d) % 180; second = false; drawProj(); };
+  pc.addEventListener("pointerdown", (e) => { pc.setPointerCapture(e.pointerId); dragTo(e); });
+  pc.addEventListener("pointermove", (e) => { if (e.buttons) dragTo(e); });
+  pc.style.touchAction = "none"; pc.style.cursor = "grab";
+  window.addEventListener("resize", drawProj); drawProj();
+
+  // slide 3: new coordinates of a point
+  const cc = document.getElementById("coordCanvas"); let sel = 0, bestSel = 1e9;
+  pts.forEach((p, i) => { const a = p[0] - mean[0], b = p[1] - mean[1], z1 = a * v1[0] + b * v1[1], z2 = a * v2[0] + b * v2[1], d = Math.abs(z1 - 2.6) + Math.abs(z2 - 1.1); if (d < bestSel) { bestSel = d; sel = i; } });
+  function drawCoord() { const { ctx, X, Y, S } = plane(cc, 360); dots(ctx, X, Y);
+    const m = U.css("--mark"), ext = 6;
+    ctx.strokeStyle = U.css("--muted"); ctx.lineWidth = 1;
+    [v1, v2].forEach((v) => { ctx.beginPath(); ctx.moveTo(X(mean[0] - ext * v[0]), Y(mean[1] - ext * v[1])); ctx.lineTo(X(mean[0] + ext * v[0]), Y(mean[1] + ext * v[1])); ctx.stroke(); });
+    arrow(ctx, X(mean[0]), Y(mean[1]), X(mean[0] + 1.6 * v1[0]), Y(mean[1] + 1.6 * v1[1]), m, "v₁");
+    arrow(ctx, X(mean[0]), Y(mean[1]), X(mean[0] + 1.6 * v2[0]), Y(mean[1] + 1.6 * v2[1]), m, "v₂");
+    const p = pts[sel], z1 = (p[0] - mean[0]) * v1[0] + (p[1] - mean[1]) * v1[1], z2 = (p[0] - mean[0]) * v2[0] + (p[1] - mean[1]) * v2[1];
+    const f1 = [mean[0] + z1 * v1[0], mean[1] + z1 * v1[1]], f2 = [mean[0] + z2 * v2[0], mean[1] + z2 * v2[1]];
+    ctx.setLineDash([4, 3]); ctx.strokeStyle = U.css("--ink"); ctx.lineWidth = 1.3; ctx.beginPath();
+    ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(f1[0]), Y(f1[1])); ctx.moveTo(X(p[0]), Y(p[1])); ctx.lineTo(X(f2[0]), Y(f2[1])); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = U.css("--ink"); ctx.beginPath(); ctx.arc(X(p[0]), Y(p[1]), 5.5, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(X(mean[0]), Y(mean[1]), 3.5, 0, 7); ctx.fill();
+    document.getElementById("coordOut").innerHTML = `x = (${p[0].toFixed(2)}, ${p[1].toFixed(2)}) in the old axes · z₁ = <b>${z1.toFixed(2)}</b>, z₂ = <b>${z2.toFixed(2)}</b> in the new basis`;
+    cc._toPlane = (mx, my) => { const sc = S / 11.5; return [(mx - S / 2) / sc + 1, -(my - S / 2) / sc + 0.8]; }; }
+  cc.addEventListener("pointermove", (e) => { const r = cc.getBoundingClientRect(), q = cc._toPlane(e.clientX - r.left, e.clientY - r.top);
+    let bi = 0, bd = 1e9; pts.forEach((p, i) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < bd) { bd = d; bi = i; } });
+    if (bi !== sel) { sel = bi; drawCoord(); } });
+  window.addEventListener("resize", drawCoord); drawCoord();
+
+  // ---------- from an ellipse to a circle: data -> centred -> turned (PCA) -> whitened
+  const ec2 = document.getElementById("ellCanvas");
+  const stagePos = (p, st) => {
+    const a = p[0] - mean[0], b = p[1] - mean[1];
+    if (st === 0) return [p[0], p[1]];
+    if (st === 1) return [a, b];
+    const z1 = a * v1[0] + b * v1[1], z2 = a * v2[0] + b * v2[1];
+    return st === 2 ? [z1, z2] : [z1 / Math.sqrt(l1), z2 / Math.sqrt(l2)];
+  };
+  // the ellipse (2 standard deviations) and the two axes, as points that move with the data
+  const ring = Array.from({ length: 73 }, (_, k) => { const t = k / 72 * 2 * Math.PI, c = 2 * Math.cos(t) * Math.sqrt(l1), d = 2 * Math.sin(t) * Math.sqrt(l2);
+    return [mean[0] + c * v1[0] + d * v2[0], mean[1] + c * v1[1] + d * v2[1]]; });
+  const axes = [[mean, [mean[0] + 2 * Math.sqrt(l1) * v1[0], mean[1] + 2 * Math.sqrt(l1) * v1[1]]], [mean, [mean[0] + 2 * Math.sqrt(l2) * v2[0], mean[1] + 2 * Math.sqrt(l2) * v2[1]]]];
+  let stFrom = 0, stTo = 0, tAnim = 1, raf = null;
+  const lerp = (p, e) => { const A = stagePos(p, stFrom), B = stagePos(p, stTo); return [A[0] + (B[0] - A[0]) * e, A[1] + (B[1] - A[1]) * e]; };
+  function drawEll() {
+    const e = tAnim * tAnim * (3 - 2 * tAnim), S = Math.min(380, U.fit(ec2.parentElement, 380)), g = U.hiDPI(ec2, S, S);
+    const sz = (st) => st === 3 ? 2.6 : 6.2, scale = sz(stFrom) + (sz(stTo) - sz(stFrom)) * e, sc = S / (2 * scale);
+    const X = (x) => S / 2 + x * sc, Y = (y) => S / 2 - y * sc;
+    g.fillStyle = U.css("--surface"); g.fillRect(0, 0, S, S);
+    g.strokeStyle = U.css("--line"); g.lineWidth = 1; g.beginPath(); g.moveTo(X(0), 0); g.lineTo(X(0), S); g.moveTo(0, Y(0)); g.lineTo(S, Y(0)); g.stroke();
+    g.fillStyle = U.css("--accent"); g.globalAlpha = 0.55; pts.forEach((p) => { const q = lerp(p, e); g.beginPath(); g.arc(X(q[0]), Y(q[1]), 2.6, 0, 7); g.fill(); }); g.globalAlpha = 1;
+    g.strokeStyle = U.css("--mark"); g.lineWidth = 2.2; g.beginPath(); ring.forEach((p, k) => { const q = lerp(p, e); k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])); }); g.stroke();
+    axes.forEach(([a, b], k) => { const A = lerp(a, e), B = lerp(b, e); arrow(g, X(A[0]), Y(A[1]), X(B[0]), Y(B[1]), U.css("--mark"), k ? "v₂" : "v₁"); });
+    g.fillStyle = U.css("--muted"); g.font = "12px " + U.css("--font-mono"); g.fillText(stTo === 3 && e === 1 ? "zoomed in: the circle has radius 2" : "", 8, 16);
+  }
+  const goStage = (st) => { if (raf) cancelAnimationFrame(raf); stFrom = stTo; stTo = st; tAnim = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 0;
+    document.querySelectorAll("#ellBtns button").forEach((b) => b.classList.toggle("on", +b.dataset.st === st));
+    const t0 = performance.now(), step = (now) => { if (tAnim < 1) tAnim = Math.min(1, (now - t0) / 700); drawEll(); if (tAnim < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step); };
+  document.querySelectorAll("#ellBtns button").forEach((b) => b.onclick = () => goStage(+b.dataset.st));
+  window.addEventListener("resize", drawEll); drawEll();
+
+
+  // ---------- whitening or StandardScaler: three pictures of the same points
+  (() => {
+    const sx = Math.sqrt(C[0][0]), sy = Math.sqrt(C[1][1]);
+    const views = [(p) => [p[0] - mean[0], p[1] - mean[1]],
+                   (p) => [(p[0] - mean[0]) / sx, (p[1] - mean[1]) / sy],
+                   (p) => { const a = p[0] - mean[0], b = p[1] - mean[1]; return [(a * v1[0] + b * v1[1]) / Math.sqrt(l1), (a * v2[0] + b * v2[1]) / Math.sqrt(l2)]; }];
+    const z1 = pts.map((p) => ((p[0] - mean[0]) * v1[0] + (p[1] - mean[1]) * v1[1]) / Math.sqrt(l1));
+    const cA = U.hex(U.CLASS[0]), cB = U.hex(U.CLASS[1]);
+    const colour = (t) => { const u = Math.max(0, Math.min(1, (t + 2) / 4)); return `rgb(${cA.map((c, i) => Math.round(c + (cB[i] - c) * u)).join(",")})`; };
+    const draw = () => views.forEach((f, k) => {
+      const c = document.getElementById("ssC" + k), Sz = Math.min(280, Math.max(200, (c.parentElement.parentElement.clientWidth - 60) / 3)), g = U.hiDPI(c, Sz, Sz);
+      const half = k === 0 ? 6 : 3.4, sc = Sz / (2 * half), X = (x) => Sz / 2 + x * sc, Y = (y) => Sz / 2 - y * sc;
+      g.fillStyle = U.css("--surface"); g.fillRect(0, 0, Sz, Sz);
+      g.strokeStyle = U.css("--line"); g.beginPath(); g.moveTo(X(0), 0); g.lineTo(X(0), Sz); g.moveTo(0, Y(0)); g.lineTo(Sz, Y(0)); g.stroke();
+      pts.forEach((p, i) => { const q = f(p); g.fillStyle = colour(z1[i]); g.globalAlpha = 0.75; g.beginPath(); g.arc(X(q[0]), Y(q[1]), 2.6, 0, 7); g.fill(); });
+      g.globalAlpha = 1;
+      // the ellipse of 2 typical distances, transformed with the points
+      g.strokeStyle = U.css("--mark"); g.lineWidth = 2.2; g.beginPath();
+      for (let j = 0; j <= 72; j++) { const t = j / 72 * 2 * Math.PI, a = 2 * Math.cos(t) * Math.sqrt(l1), b = 2 * Math.sin(t) * Math.sqrt(l2);
+        const q = f([mean[0] + a * v1[0] + b * v2[0], mean[1] + a * v1[1] + b * v2[1]]); j ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])); }
+      g.stroke();
+    });
+    draw(); window.addEventListener("resize", draw);
+  })();
+
+  // ---------- digits: the basis vectors
+  const meanD = U.f32(DATA.pca.mean), comps = U.f32(DATA.pca.comps), row = document.getElementById("eigenRow");
+  const tile = (arr, label, signed) => { const d = document.createElement("div"); d.className = "stack";
+    const c = document.createElement("canvas"); c.style.width = "84px"; U.drawImage(c, arr, 28, 28, signed ? { signed: true } : { vmax: 1 });
+    const s = document.createElement("span"); s.className = "label"; s.innerHTML = label; d.append(c, s); row.append(d); };
+  tile(meanD, "the mean", false);
+  for (let i = 0; i < 8; i++) tile(comps.subarray(784 * i, 784 * (i + 1)), "v<sub>" + (i + 1) + "</sub>", true);
+
+  // ---------- rebuilding a digit
+  const pick = document.getElementById("digitPick"), kS = document.getElementById("k"), evr = DATA.pca.evr, ec = document.getElementById("evrCanvas");
+  DATA.digits.forEach((d, i) => { if (i % 2 === 0) { const o = document.createElement("option"); o.value = i; o.textContent = "a " + d.label; pick.append(o); } });
+  pick.value = 6;
+  function rec() {
+    const k = +kS.value, xf = Float32Array.from(U.u8(DATA.digits[+pick.value].px), (v) => v / 255), out = Float32Array.from(meanD);
+    for (let i = 0; i < k; i++) { const c = comps.subarray(784 * i, 784 * (i + 1)); let z = 0;
+      for (let j = 0; j < 784; j++) z += c[j] * (xf[j] - meanD[j]); for (let j = 0; j < 784; j++) out[j] += z * c[j]; }
+    U.drawImage(document.getElementById("origCanvas"), xf, 28, 28, { vmax: 1 });
+    U.drawImage(document.getElementById("recCanvas"), out, 28, 28, { vmax: 1 });
+    let kept = 0; for (let i = 0; i < k; i++) kept += evr[i];
+    document.getElementById("kOut").textContent = k; document.getElementById("keptOut").textContent = Math.round(100 * kept) + "%";
+    document.getElementById("recLabel").textContent = k === 0 ? "the mean only" : "from " + k + " coordinates";
+    const W = Math.min(420, U.fit(ec.parentElement, 420)), H = 150, g = U.hiDPI(ec, W, H), l = 34, b = 24;
+    const px = (i) => l + i / 100 * (W - l - 8), py = (v) => H - b - v * (H - b - 8);
+    g.fillStyle = U.css("--surface"); g.fillRect(0, 0, W, H);
+    g.strokeStyle = U.css("--line"); g.beginPath(); g.moveTo(l, H - b); g.lineTo(W - 8, H - b); g.moveTo(l, 8); g.lineTo(l, H - b); g.stroke();
+    g.fillStyle = U.css("--muted"); g.font = "11px " + U.css("--font-mono"); g.textAlign = "center";
+    [0, 25, 50, 75, 100].forEach((i) => g.fillText(i, px(i), H - 8)); g.textAlign = "right";
+    ["0%", "50%", "100%"].forEach((t, j) => g.fillText(t, l - 4, py(j / 2) + 4));
+    let cum = 0; g.strokeStyle = U.css("--accent"); g.lineWidth = 2; g.beginPath(); g.moveTo(px(0), py(0));
+    evr.forEach((v, i) => { cum += v; g.lineTo(px(i + 1), py(cum)); }); g.stroke();
+    g.fillStyle = U.css("--mark"); g.beginPath(); g.arc(px(k), py(kept), 5, 0, 7); g.fill();
+    g.fillStyle = U.css("--muted"); g.textAlign = "right"; g.fillText("spread kept, by number of coordinates", W - 10, H - b - 8);
+  }
+  kS.addEventListener("input", rec); pick.addEventListener("change", rec); window.addEventListener("resize", rec); rec();
+
+  // ---------- the 2-D map
+  const M = DATA.maps, thumbs = U.u8(M.thumbs), map = document.getElementById("pcaMap");
+  const drawMap = () => U.scatter(map, M.pca, M.labels, { w: Math.min(480, U.fit(map.parentElement, 480)), h: 340 });
+  drawMap(); window.addEventListener("resize", drawMap);
+  U.hoverDigits(map, thumbs, M.labels, document.getElementById("pcaPrev"), document.getElementById("pcaCap"));
+})();
+</script>
+
+</main>
+</body>
+</html>

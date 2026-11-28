@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>iasa course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f6f7f9; --surface: #ffffff; --ink: #1b2433; --muted: #5a6475; --line: #dce1e9;
+  --accent: #2c5cc9; --mark: #d9771a;
+  --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11151c; --surface: #19202a; --ink: #e5e9ef; --muted: #9aa3b1; --line: #2a3340;
+    --accent: #7ea1ff; --mark: #f0a24a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11151c; --surface: #19202a; --ink: #e5e9ef; --muted: #9aa3b1; --line: #2a3340;
+  --accent: #7ea1ff; --mark: #f0a24a; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.6 var(--font-body); }
+a { color: var(--accent); }
+main { max-width: 860px; margin: 0 auto; padding-block: 48px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font: 600 12px/1.4 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--mark); margin: 0; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; text-wrap: balance; }
+h1 { font-size: clamp(32px, 6vw, 46px); line-height: 1.1; margin: 6px 0 12px; }
+h2 { font-size: 22px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+h3 { font-size: 19px; margin: 0; }
+.lead { color: var(--muted); max-width: 62ch; margin: 0; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px;
+  text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 6px; }
+.card:hover { border-color: var(--accent); }
+.card p { margin: 0; color: var(--muted); font-size: 15px; }
+.card .eyebrow { color: var(--mark); }
+ul.rows { list-style: none; padding: 0; margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+ul.rows li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; padding: 12px 18px; border-top: 1px solid var(--line); }
+ul.rows li:first-child { border-top: 0; }
+.num { font: 600 14px var(--font-mono); color: var(--mark); min-width: 2ch; }
+.t { font-weight: 600; flex: 1 1 220px; min-width: 0; }
+.links { font-size: 15px; color: var(--muted); }
+.get { color: var(--muted); font-size: 15px; max-width: 70ch; }
+code { font: 14px var(--font-mono); background: var(--line); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="eyebrow">iasa · machine learning</p>
+  <h1>The iasa course</h1>
+  <p class="lead">Everything for the course in one place: the notebooks, the meetings with their
+  pages, the exercises and the project.</p>
+
+  <h2>The notebooks</h2>
+  <div class="cards">
+    <a class="card" href="logistic-regression/"><p class="eyebrow">pages · notebooks</p><h3>Logistic regression</h3><p>The model, the loss, evaluation, from scratch, regularization, polynomial features.</p></a>
+  </div>
+
+  <h2>The meetings</h2>
+  <ul class="rows">
+    <li><span class="num">01</span><span class="t">The chessboard</span><span class="links"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/01_chessboard_student.ipynb">notebook</a></span></li>
+    <li><span class="num">02</span><span class="t">The game</span><span class="links"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/02_the_game_student.ipynb">notebook</a></span></li>
+    <li><span class="num">05</span><span class="t">The Shapes project</span><span class="links"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/05_project_shapes_student.ipynb">notebook</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/shape_tools_tour_student.ipynb">the tour of shape_tools</a></span></li>
+    <li><span class="num">09</span><span class="t">Searching for a representation</span><span class="links"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/09_searching_for_a_representation_student.ipynb">notebook</a> · <a href="meetings/09_searching_for_a_representation/">the pages</a></span></li>
+  </ul>
+
+  <h2>Exercises and the project</h2>
+  <ul class="rows">
+    <li><span class="t">Exercise · k nearest neighbours</span><span class="links"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/exercises/01_knn/knn_exercise.pdf">handout (PDF)</a></span></li>
+    <li><span class="t">The Shapes project: the handout</span><span class="links"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/projects/01_shapes/shapes_project.pdf">PDF</a></span></li>
+    <li><span class="t">The Shapes project: everything you need, in one zip</span><span class="links"><a href="https://github.com/adi-shraibman/iasa-course/raw/main/projects/01_shapes/shapes_project.zip">download</a></span></li>
+  </ul>
+
+  <h2>Getting the files</h2>
+  <p class="get">All the notebooks and the data are in the repository:
+  <a href="https://github.com/adi-shraibman/iasa-course">github.com/adi-shraibman/iasa-course</a>.
+  Click the green <b>Code</b> button → <b>Download ZIP</b>, or <code>git clone</code> it and later
+  <code>git pull</code> for new material. Keep each notebook next to its <code>data/</code> folder.</p>
+</main>
+</body>
+</html>

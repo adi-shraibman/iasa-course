@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Convolutions and kernels</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="data_images.js"></script><script src="data_digits.js"></script><script src="common.js"></script>
+</head>
+<body data-prev-href="representations.html" data-prev-name="The representations" data-next-href="index.html" data-next-name="All pages">
+<header class="topbar"><nav><a class="home" href="index.html">Meeting 9</a><a href="pca.html">PCA</a><a href="lda.html">LDA</a><a href="tsne.html">t-SNE</a><a href="representations.html">The representations</a><a href="convolutions.html">Convolutions</a></nav></header>
+<main>
+<section class="slide"><div class="col">
+  <p class="eyebrow">Filtering · the oldest tool of image processing</p>
+  <h1>Convolutions and kernels</h1>
+  <p class="say">Slide a small table of weights over the image. At every position: multiply and add.</p>
+  <ul class="say">
+    <li>remove noise</li><li>find edges</li><li>sharpen</li><li>CNNs</li>
+  </ul>
+</div></section>
+
+
+<section class="slide"><div class="wide">
+  <h2>Step by step</h2>
+  <span class="math">out[r, c] = Σᵢ Σⱼ k[i, j] · in[r + i, c + j]</span>
+  <figure class="demo">
+    <div class="row" style="align-items:center">
+      <div class="stack"><span class="label">input</span><canvas id="stepIn"></canvas></div>
+      <div class="stack"><span class="label">kernel</span><canvas id="stepK"></canvas></div>
+      <div class="stack"><span class="label">output</span><canvas id="stepOut"></canvas></div>
+    </div>
+    <p class="readout" id="stepSum" style="min-height:3em"></p>
+    <div class="controls">
+      <button id="prevStep">← back</button><button id="nextStep">next →</button><button id="playStep">Play</button><button id="allStep">fill all</button>
+      <label for="stepKernel">kernel <select id="stepKernel">
+        <option value="ones">all ones (adds the neighbourhood)</option>
+        <option value="edge">edge, left to right</option>
+        <option value="sharp">sharpen</option>
+      </select></label>
+    </div>
+  </figure>
+  <div class="deeper"><span>Why do mathematicians "flip" the kernel?</span><button data-go-deep="flip">↓ go deeper</button></div>
+</div></section>
+
+<section class="slide" data-deep="flip"><div class="col">
+  <p class="deeptag">Going deeper</p>
+  <h2>Convolution or correlation?</h2>
+  <span class="math big">(in ∗ k)[r, c] = Σᵢ Σⱼ k[i, j] · in[r − i, c − j]</span>
+  <p class="say" style="max-width:60ch">A true convolution flips the kernel. Libraries and CNNs don't, and still call it convolution.</p>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>What will it do?</h2>
+  <p class="say" style="max-width:none">Look at the kernel. Guess what it does to the picture. Then run it.</p>
+  <figure class="demo">
+    <div class="controls guessImgs"><span>image</span>
+      <button data-img="astronaut" class="on">a photo</button><button data-img="noisy">the photo with noise</button>
+      <button data-img="shape">a shape</button><button data-img="digit">a digit</button>
+    </div>
+    <div class="row" style="align-items:flex-start; gap:18px">
+      <div class="stack"><span class="label">kernel</span>
+        <div class="controls" id="guessPick" style="gap:4px"></div>
+        <div id="guessK" class="mono" style="display:grid; grid-template-columns:repeat(3, 3.4em); gap:4px; margin-top:8px; font-size:15px; text-align:center"></div>
+      </div>
+      <div class="stack"><span class="label">the picture</span><canvas id="guessIn" style="width:170px"></canvas></div>
+      <div class="stack" style="width:300px; flex:0 0 300px"><span class="label">what will it do?</span>
+        <div id="guessOpts" class="stack" style="gap:2px; font-size:14px"></div>
+        <div class="controls" style="margin-top:8px"><button id="guessRun">Run it</button></div>
+        <p class="readout" id="guessRes" style="font-size:15px; min-height:1.4em"></p>
+      </div>
+      <div class="stack"><span class="label">after the kernel</span><canvas id="guessOut" style="width:170px"></canvas></div>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Blur, sharpen, move</h2>
+  <p class="say" style="max-width:none">Weights that add up to 1. Try the noisy photo.</p>
+  <figure class="demo">
+    <div class="controls imgBtns"><span>image</span>
+      <button data-img="astronaut" class="on">a photo</button><button data-img="noisy">the photo with noise</button>
+      <button data-img="shape">a shape</button><button data-img="digit">a digit</button>
+    </div>
+    <div class="cards" id="gallery1" style="grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px"></div>
+  </figure>
+  <div class="deeper"><span>A faster blur: kernels that split.</span><button data-go-deep="sep">↓ go deeper</button></div>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Edges</h2>
+  <p class="say" style="max-width:none">Weights that add up to 0. Red positive, blue negative. Try the shape.</p>
+  <figure class="demo">
+    <div class="controls imgBtns"><span>image</span>
+      <button data-img="astronaut" class="on">a photo</button><button data-img="noisy">the photo with noise</button>
+      <button data-img="shape">a shape</button><button data-img="digit">a digit</button>
+    </div>
+    <div class="cards" id="gallery2" style="grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px"></div>
+    <figcaption>The photo is the astronaut Eileen Collins (NASA, public domain).</figcaption>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Gaussian blur, any size</h2>
+  <p class="say" style="max-width:none">The weights fall off with distance, like a bell. A wider bell: a stronger blur.</p>
+  <figure class="demo">
+    <div class="controls gauImgs"><span>image</span>
+      <button data-img="astronaut" class="on">a photo</button><button data-img="noisy">the photo with noise</button>
+      <button data-img="shape">a shape</button><button data-img="digit">a digit</button>
+    </div>
+    <div class="row" style="align-items:flex-start; gap:20px">
+      <div class="stack"><span class="label" id="gauKLabel">the kernel</span><canvas id="gauK" style="width:150px"></canvas><span class="label">its middle row</span><canvas id="gauP"></canvas></div>
+      <div class="stack"><span class="label">the picture</span><canvas id="gauIn" style="width:220px"></canvas></div>
+      <div class="stack"><span class="label">after the kernel</span><canvas id="gauOut" style="width:220px"></canvas></div>
+    </div>
+    <div class="controls"><label for="gauS">bell width <input type="range" id="gauS" min="0.5" max="3" step="0.25" value="1"></label><span class="readout" id="gauOut"></span></div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Round spots: the Mexican hat</h2>
+  <p class="say" style="max-width:none">Positive in the middle, negative around it: it lights up on round spots of one size.</p>
+  <figure class="demo">
+    <div class="controls logImgs"><span>image</span>
+      <button data-img="astronaut" class="on">a photo</button><button data-img="noisy">the photo with noise</button>
+      <button data-img="shape">a shape</button><button data-img="digit">a digit</button>
+    </div>
+    <div class="row" style="align-items:flex-start; gap:20px">
+      <div class="stack"><span class="label" id="logKLabel">the kernel</span><canvas id="logK" style="width:150px"></canvas><span class="label">its middle row</span><canvas id="logP"></canvas></div>
+      <div class="stack"><span class="label">the picture</span><canvas id="logIn" style="width:220px"></canvas></div>
+      <div class="stack"><span class="label">after the kernel</span><canvas id="logOut" style="width:220px"></canvas></div>
+    </div>
+    <div class="controls"><label for="logS">spot size <input type="range" id="logS" min="0.75" max="3" step="0.25" value="1.5"></label><span class="readout" id="logOut"></span></div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Stripes at an angle: Gabor</h2>
+  <p class="say" style="max-width:none">Stripes, at one angle: it finds edges and lines in that direction. CNNs learn kernels like this.</p>
+  <figure class="demo">
+    <div class="controls gabImgs"><span>image</span>
+      <button data-img="astronaut" class="on">a photo</button><button data-img="noisy">the photo with noise</button>
+      <button data-img="shape">a shape</button><button data-img="digit">a digit</button>
+    </div>
+    <div class="row" style="align-items:flex-start; gap:20px">
+      <div class="stack"><span class="label" id="gabKLabel">the kernel</span><canvas id="gabK" style="width:150px"></canvas></div>
+      <div class="stack"><span class="label">the picture</span><canvas id="gabIn" style="width:220px"></canvas></div>
+      <div class="stack"><span class="label">after the kernel</span><canvas id="gabOut" style="width:220px"></canvas></div>
+    </div>
+    <div class="controls"><label for="gabT">angle <input type="range" id="gabT" min="0" max="165" step="15" value="0"></label><label for="gabL">stripe width <input type="range" id="gabL" min="3" max="10" step="1" value="5"></label><span class="readout" id="gabOut"></span></div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>The sum of the weights</h2>
+  <ul class="say" style="max-width:60ch">
+    <li><b>Sum 1:</b> flat regions stay.</li>
+    <li><b>Sum 0:</b> flat regions vanish; only changes remain.</li>
+  </ul>
+  <div class="riddle">
+    <p>🧩 <b>Prove the rule of the sum.</b> On a region where every pixel has the same value <i>v</i>,
+    the output is <i>v</i> times the sum of the kernel's weights.</p>
+    <details><summary>Hint</summary><div>Under the kernel, every pixel is <i>v</i>:
+    <code>Σ k[i, j]·v = v·Σ k[i, j]</code>. So a kernel whose weights add up to 0 gives 0 on every flat
+    region, and only sees changes: that is what an edge detector is.</div></details>
+  </div>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Your own kernel</h2>
+  <p class="say" style="max-width:none">Type the weights (<code>1/9</code> works), or start from a preset. 3 × 3, 5 × 5 or 7 × 7.</p>
+  <figure class="demo">
+    <div class="row" style="align-items:flex-start">
+      <div class="stack"><span class="label">the kernel</span><div class="kgrid" id="kgrid" style="grid-template-columns:repeat(3, auto)"></div>
+        <span class="readout" id="ksum"></span></div>
+      <div class="stack"><span class="label">input</span><canvas id="playIn" style="width:240px"></canvas></div>
+      <div class="stack"><span class="label" id="playLabel">output</span><canvas id="playOut" style="width:240px"></canvas></div>
+    </div>
+    <div class="controls">
+      <label for="ksize">size <select id="ksize"><option value="3">3 × 3</option><option value="5">5 × 5</option><option value="7">7 × 7</option></select></label>
+      <label for="preset">preset <select id="preset"></select></label>
+      <label for="reps">repeat <input type="range" id="reps" min="1" max="8" value="1"> <b id="repsOut" class="readout">1×</b></label>
+      <label for="playImg">image <select id="playImg"><option value="astronaut">photo</option><option value="noisy">noisy photo</option><option value="shape">shape</option><option value="digit">digit</option></select></label>
+    </div>
+  </figure>
+</div></section>
+
+<section class="slide" data-deep="sep"><div class="col">
+  <p class="deeptag">Going deeper</p>
+  <h2>Separable kernels</h2>
+  <div class="riddle">
+    <p>🧩 <b>Faster.</b> A 5 × 5 average costs 25 multiplications per pixel. Find a way with 10.</p>
+    <details><summary>Hint 1</summary><div>Is the 5 × 5 average equal to two simpler filters, one after the
+    other?</div></details>
+    <details><summary>Hint 2</summary><div>First average 5 pixels along each row (a 1 × 5 kernel), then 5
+    pixels along each column (5 × 1). Why is that the same?</div></details>
+    <details><summary>Hint 3</summary><div>The 5 × 5 average is the outer product of a column of five 1/5's
+    and a row of five 1/5's, so it splits into the two passes: 5 + 5 = 10 multiplications. Kernels that split
+    like this are called <i>separable</i>; the Gaussian is one. For an <i>n</i> × <i>n</i> kernel: 2<i>n</i>
+    instead of <i>n</i>².</div></details>
+  </div>
+</div></section>
+
+<section class="slide"><div class="wide">
+  <h2>Which kernel made it?</h2>
+  <figure class="demo">
+    <div class="cards" id="quiz" style="grid-template-columns:repeat(auto-fill, minmax(200px, 1fr))"></div>
+    <div class="controls"><button id="checkQuiz">Check</button><span class="readout" id="quizOut"></span></div>
+  </figure>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>In the Shapes project</h2>
+<pre><code>import numpy as np
+from shape_tools import apply_filter, KERNELS
+
+KERNELS["sharpen"] = np.array([[0, -1, 0], [-1, 5, -1], [0, -1, 0]])
+KERNELS["laplacian"] = np.array([[0, 1, 0], [1, -4, 1], [0, 1, 0]])          # every edge, any direction
+KERNELS["gaussian"] = np.outer([1, 2, 1], [1, 2, 1]) / 16                    # a gentler blur
+KERNELS["edge_diagonal"] = np.array([[-2, -1, 0], [-1, 0, 1], [0, 1, 2]]) / 4  # edges at 45°
+
+edges = apply_filter(image, KERNELS["laplacian"])
+features = [np.abs(edges).sum(), (edges > 0.5).sum()]                        # how much edge, and how sharp</code></pre>
+  <p class="say" style="max-width:60ch">Filter, then measure.</p>
+</div></section>
+
+<section class="slide"><div class="col">
+  <h2>Towards CNNs</h2>
+  <p class="say">These kernels were <b>designed</b>.</p>
+  <p class="say">A CNN <b>learns</b> its kernels, by gradient descent.</p>
+  <div class="row" style="justify-content:space-between"><a href="representations.html">← The representations</a><a href="index.html">all pages</a></div>
+</div></section>
+
+<script>
+(() => {
+  const I = {}; for (const [k, v] of Object.entries(DATA.images)) I[k] = { w: v.w, h: v.h, x: Float32Array.from(U.u8(v.px), (u) => u / 255) };
+  { const R = U.rng(5), a = I.astronaut; I.noisy = { w: a.w, h: a.h, x: a.x.map((v) => Math.min(1, Math.max(0, v + 0.12 * R.normal()))) }; }
+
+  const frac = (s) => { s = String(s).trim(); if (s.includes("/")) { const [a, b] = s.split("/"); return parseFloat(a) / parseFloat(b); } return parseFloat(s); };
+  const K = [
+    ["identity", [[0, 0, 0], [0, 1, 0], [0, 0, 0]], ["0", "0", "0", "0", "1", "0", "0", "0", "0"]],
+    ["shift (move right)", [[0, 0, 0], [1, 0, 0], [0, 0, 0]], ["0", "0", "0", "1", "0", "0", "0", "0", "0"]],
+    ["blur (3×3 average)", [[1, 1, 1], [1, 1, 1], [1, 1, 1]].map((r) => r.map((v) => v / 9)), Array(9).fill("1/9")],
+    ["Gaussian blur", [[1, 2, 1], [2, 4, 2], [1, 2, 1]].map((r) => r.map((v) => v / 16)), ["1/16", "2/16", "1/16", "2/16", "4/16", "2/16", "1/16", "2/16", "1/16"]],
+    ["sharpen", [[0, -1, 0], [-1, 5, -1], [0, -1, 0]], ["0", "-1", "0", "-1", "5", "-1", "0", "-1", "0"]],
+    ["edge, left to right", [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]].map((r) => r.map((v) => v / 4)), ["-1/4", "0", "1/4", "-2/4", "0", "2/4", "-1/4", "0", "1/4"]],
+    ["edge, top to bottom", [[-1, -2, -1], [0, 0, 0], [1, 2, 1]].map((r) => r.map((v) => v / 4)), ["-1/4", "-2/4", "-1/4", "0", "0", "0", "1/4", "2/4", "1/4"]],
+    ["Laplacian (all edges)", [[0, 1, 0], [1, -4, 1], [0, 1, 0]], ["0", "1", "0", "1", "-4", "1", "0", "1", "0"]],
+    ["emboss", [[-2, -1, 0], [-1, 1, 1], [0, 1, 2]], ["-2", "-1", "0", "-1", "1", "1", "0", "1", "2"]],
+    ["motion blur (diagonal)", [[1, 0, 0], [0, 1, 0], [0, 0, 1]].map((r) => r.map((v) => v / 3)), ["1/3", "0", "0", "0", "1/3", "0", "0", "0", "1/3"]],
+  ];
+  const sumW = (k) => k.flat().reduce((a, b) => a + b, 0);
+  const signedK = (k) => k.flat().some((v) => v < 0);
+  const show = (canvas, img, out, k) => { const sg = signedK(k) && Math.abs(sumW(k)) < 1e-9;
+    U.drawImage(canvas, out, img.w, img.h, sg ? { signed: true } : { vmin: 0, vmax: 1 }); };
+  const kText = (txt) => `<div class="mono" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;font-size:11px;color:var(--muted)">${txt.map((t) => `<span>${t}</span>`).join("")}</div>`;
+
+  // ---------- the step-by-step widget
+  const S8 = [[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0],[0,0,9,9,9,9,0,0],[0,0,9,0,0,9,0,0],[0,0,9,0,0,9,0,0],[0,0,9,9,9,9,0,0],[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]];
+  const SK = { ones: [[1, 1, 1], [1, 1, 1], [1, 1, 1]], edge: [[-1, 0, 1], [-1, 0, 1], [-1, 0, 1]], sharp: [[0, -1, 0], [-1, 5, -1], [0, -1, 0]] };
+  let pos = 0, filled = 0, kname = "ones", timer = null;
+  const cell = 26, inC = document.getElementById("stepIn"), kC = document.getElementById("stepK"), oC = document.getElementById("stepOut");
+  const val = (r, c) => (r < 0 || r > 7 || c < 0 || c > 7) ? 0 : S8[r][c];
+  const outAt = (r, c, k) => { let s = 0; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) s += k[i + 1][j + 1] * val(r + i, c + j); return s; };
+  function drawStep() {
+    const k = SK[kname], r = Math.floor(pos / 8), c = pos % 8, sz = cell * 10;
+    const g = U.hiDPI(inC, sz, sz); g.fillStyle = U.css("--surface"); g.fillRect(0, 0, sz, sz);
+    g.font = "12px " + U.css("--font-mono"); g.textAlign = "center"; g.textBaseline = "middle";
+    for (let rr = -1; rr <= 8; rr++) for (let cc = -1; cc <= 8; cc++) { const x = (cc + 1) * cell, y = (rr + 1) * cell, outside = rr < 0 || rr > 7 || cc < 0 || cc > 7;
+      const v = val(rr, cc); g.fillStyle = outside ? U.css("--surface") : (v ? U.css("--code-bg") : U.css("--surface")); g.fillRect(x, y, cell, cell);
+      g.strokeStyle = U.css("--line"); g.setLineDash(outside ? [3, 3] : []); g.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1); g.setLineDash([]);
+      g.fillStyle = outside ? U.css("--muted") : U.css("--ink"); g.fillText(String(v), x + cell / 2, y + cell / 2); }
+    g.strokeStyle = U.css("--mark"); g.lineWidth = 3; g.strokeRect(c * cell + 1.5, r * cell + 1.5, 3 * cell - 3, 3 * cell - 3); g.lineWidth = 1;
+    const kz = cell * 3 + 2, h = U.hiDPI(kC, kz, kz); h.fillStyle = U.css("--surface"); h.fillRect(0, 0, kz, kz);
+    h.font = "13px " + U.css("--font-mono"); h.textAlign = "center"; h.textBaseline = "middle";
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { h.strokeStyle = U.css("--mark"); h.strokeRect(j * cell + 1.5, i * cell + 1.5, cell - 1, cell - 1);
+      h.fillStyle = U.css("--ink"); h.fillText(String(k[i][j]), j * cell + cell / 2 + 1, i * cell + cell / 2 + 1); }
+    const oz = cell * 8 + 2, o = U.hiDPI(oC, oz, oz); o.fillStyle = U.css("--surface"); o.fillRect(0, 0, oz, oz);
+    o.font = "11px " + U.css("--font-mono"); o.textAlign = "center"; o.textBaseline = "middle";
+    for (let i = 0; i < 64; i++) { const rr = Math.floor(i / 8), cc = i % 8; o.strokeStyle = U.css("--line"); o.strokeRect(cc * cell + 1.5, rr * cell + 1.5, cell - 1, cell - 1);
+      if (i < filled || i === pos) { o.fillStyle = i === pos ? U.css("--mark") : U.css("--ink"); o.fillText(String(outAt(rr, cc, k)), cc * cell + cell / 2 + 1, rr * cell + cell / 2 + 1); } }
+    o.strokeStyle = U.css("--mark"); o.lineWidth = 2.5; o.strokeRect(c * cell + 1.5, r * cell + 1.5, cell - 1, cell - 1); o.lineWidth = 1;
+    const terms = []; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const w = k[i + 1][j + 1]; if (w) terms.push(`${w}·${val(r + i, c + j)}`); }
+    document.getElementById("stepSum").innerHTML = `out[${r}, ${c}] = ${terms.join(" + ").replace(/\+ -/g, "− ")} = <b>${outAt(r, c, k)}</b>`;
+  }
+  const go = (d) => { pos = Math.max(0, Math.min(63, pos + d)); filled = Math.max(filled, pos); drawStep(); };
+  document.getElementById("nextStep").onclick = () => go(1);
+  document.getElementById("prevStep").onclick = () => go(-1);
+  document.getElementById("allStep").onclick = () => { filled = 64; drawStep(); };
+  document.getElementById("playStep").onclick = (e) => { if (timer) { clearInterval(timer); timer = null; e.target.textContent = "Play"; return; }
+    e.target.textContent = "Pause"; if (pos >= 63) { pos = 0; filled = 0; }
+    timer = setInterval(() => { go(1); if (pos >= 63) { clearInterval(timer); timer = null; e.target.textContent = "Play"; } }, 350); };
+  document.getElementById("stepKernel").onchange = (e) => { kname = e.target.value; drawStep(); };
+  oC.addEventListener("click", (e) => { const rc = oC.getBoundingClientRect(), c = Math.floor((e.clientX - rc.left) / cell), r = Math.floor((e.clientY - rc.top) / cell);
+    if (r >= 0 && r < 8 && c >= 0 && c < 8) { pos = r * 8 + c; filled = Math.max(filled, pos); drawStep(); } });
+  oC.style.cursor = "pointer"; pos = 18; filled = 18; drawStep();
+
+
+  // ---------- what will it do? guess, then run
+  (() => {
+    const EFFECTS = ["leaves it as it is", "moves it", "blurs it", "sharpens it", "finds left–right edges (vertical lines)",
+                     "finds top–bottom edges (horizontal lines)", "finds all the edges"];
+    const MYST = [[2, 2], [5, 4], [0, 0], [4, 3], [1, 1], [6, 5], [7, 6]];     // [index in K, the right effect]
+    let cur = 0, img = "astronaut", guessed = null;
+    const pick = document.getElementById("guessPick"), opts = document.getElementById("guessOpts");
+    MYST.forEach((_, n) => { const b = document.createElement("button"); b.textContent = n + 1; b.onclick = () => { cur = n; reset(); }; pick.append(b); });
+    EFFECTS.forEach((t, e) => { const l = document.createElement("label"); l.style.cssText = "display:flex; gap:8px; align-items:center; cursor:pointer";
+      l.innerHTML = `<input type="radio" name="guessEff" id="guessEff${e}" value="${e}"> ${t}`; opts.append(l); });
+    opts.addEventListener("change", (e) => { guessed = +e.target.value; });
+    const outC = document.getElementById("guessOut");
+    function reset() {
+      const [ki] = MYST[cur], im = I[img];
+      pick.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === cur));
+      document.getElementById("guessK").innerHTML = K[ki][2].map((t) => `<span style="padding:6px 0; border:1px solid var(--line); border-radius:4px">${t}</span>`).join("");
+      U.drawImage(document.getElementById("guessIn"), im.x, im.w, im.h, { vmin: 0, vmax: 1 });
+      outC.width = im.w; outC.height = im.h; const g = outC.getContext("2d"); g.fillStyle = U.css("--code-bg"); g.fillRect(0, 0, im.w, im.h);
+      opts.querySelectorAll("input").forEach((x) => { x.checked = false; }); guessed = null;
+      document.getElementById("guessRes").textContent = "";
+    }
+    document.getElementById("guessRun").onclick = () => {
+      const [ki, right] = MYST[cur], im = I[img];
+      show(outC, im, U.conv(im.x, im.w, im.h, K[ki][1]), K[ki][1]);
+      document.getElementById("guessRes").innerHTML = guessed === null ? `It ${EFFECTS[right]}.`
+        : guessed === right ? `✓ Right: it ${EFFECTS[right]}.` : `✗ Not quite: it ${EFFECTS[right]}.`;
+    };
+    document.querySelectorAll(".guessImgs button").forEach((b) => b.onclick = () => { img = b.dataset.img;
+      document.querySelectorAll(".guessImgs button").forEach((x) => x.classList.toggle("on", x === b)); reset(); });
+    reset();
+  })();
+
+  // ---------- other filters: Gaussian of any size, the Mexican hat, Gabor
+  (() => {
+    const gauss = (sg) => { const r = Math.ceil(3 * sg), k = []; let tot = 0;
+      for (let i = -r; i <= r; i++) { const row = []; for (let j = -r; j <= r; j++) { const v = Math.exp(-(i * i + j * j) / (2 * sg * sg)); row.push(v); tot += v; } k.push(row); }
+      return k.map((row) => row.map((v) => v / tot)); };
+    const zeroMean = (k) => { const n = k.length * k[0].length, m = k.flat().reduce((a, b) => a + b, 0) / n; return k.map((row) => row.map((v) => v - m)); };
+    const hat = (sg) => { const r = Math.min(10, Math.ceil(3 * sg)), k = [];
+      for (let i = -r; i <= r; i++) { const row = []; for (let j = -r; j <= r; j++) { const q = (i * i + j * j) / (2 * sg * sg); row.push((1 - q) * Math.exp(-q)); } k.push(row); }
+      return zeroMean(k); };
+    const gabor = (deg, lam) => { const t = deg * Math.PI / 180, sg = 0.5 * lam, r = 7, k = [];
+      for (let i = -r; i <= r; i++) { const row = []; for (let j = -r; j <= r; j++) { const xp = j * Math.cos(t) + i * Math.sin(t), yp = -j * Math.sin(t) + i * Math.cos(t);
+        row.push(Math.exp(-(xp * xp + yp * yp) / (2 * sg * sg)) * Math.cos(2 * Math.PI * xp / lam)); } k.push(row); }
+      return zeroMean(k); };
+    const slides = {
+      gau: { make: () => { const sg = +document.getElementById("gauS").value; return [gauss(sg), `bell width ${sg} px · ${2 * Math.ceil(3 * sg) + 1} × ${2 * Math.ceil(3 * sg) + 1} weights`]; }, signed: false },
+      log: { make: () => { const sg = +document.getElementById("logS").value, k = hat(sg); return [k, `looks for spots of radius about ${(sg * Math.SQRT2).toFixed(1)} px · ${k.length} × ${k.length} weights`]; }, signed: true },
+      gab: { make: () => { const d = +document.getElementById("gabT").value, l = +document.getElementById("gabL").value; return [gabor(d, l), `angle ${d}° · stripes ${l} px · 15 × 15 weights`]; }, signed: true },
+    };
+    Object.entries(slides).forEach(([pre, cfg]) => {
+      let img = "astronaut";
+      const draw = () => {
+        const [k, text] = cfg.make(), im = I[img], n = k.length;
+        const kc = document.getElementById(pre + "K");
+        U.drawImage(kc, Float32Array.from(k.flat()), n, n, cfg.signed ? { signed: true, vmax: Math.max(...k.flat().map(Math.abs)) } : { vmin: 0, vmax: Math.max(...k.flat()) });
+        U.drawImage(document.getElementById(pre + "In"), im.x, im.w, im.h, { vmin: 0, vmax: 1 });
+        const out = U.conv(im.x, im.w, im.h, k);
+        U.drawImage(document.getElementById(pre + "Out"), out, im.w, im.h, cfg.signed ? { signed: true } : { vmin: 0, vmax: 1 });
+        document.getElementById(pre + "Out").parentElement.querySelector(".label").textContent = "after the kernel";
+        document.getElementById(pre + "Out").closest("figure").querySelector(".readout").textContent = text;
+        document.getElementById(pre + "KLabel").textContent = `the kernel (${n} × ${n})`;
+        const pc = document.getElementById(pre + "P");
+        if (pc) {                                   // the middle row of the kernel, as a curve
+          const W = 150, H = 70, g = U.hiDPI(pc, W, H), row = k[(n - 1) / 2], mx = Math.max(...row.map(Math.abs)), mid = cfg.signed ? H / 2 : H - 8;
+          g.fillStyle = U.css("--surface"); g.fillRect(0, 0, W, H);
+          g.strokeStyle = U.css("--line"); g.beginPath(); g.moveTo(0, mid); g.lineTo(W, mid); g.stroke();
+          g.strokeStyle = U.css("--accent"); g.lineWidth = 2; g.beginPath();
+          for (let t = 0; t <= 60; t++) { const x = t / 60 * (n - 1), i = Math.min(n - 2, Math.floor(x)), f = x - i, v = row[i] + (row[i + 1] - row[i]) * f;
+            const X = 6 + t / 60 * (W - 12), Y = mid - v / mx * (cfg.signed ? H / 2 - 6 : H - 16); t ? g.lineTo(X, Y) : g.moveTo(X, Y); }
+          g.stroke();
+        }
+      };
+      document.querySelectorAll(`.${pre}Imgs button`).forEach((b) => b.onclick = () => { img = b.dataset.img;
+        document.querySelectorAll(`.${pre}Imgs button`).forEach((x) => x.classList.toggle("on", x === b)); draw(); });
+      document.getElementById(pre + "Out").closest("figure").querySelectorAll("input").forEach((x) => x.addEventListener("input", draw));
+      draw();
+    });
+  })();
+  // ---------- the gallery
+  let galImg = "astronaut";
+  function gallery() {
+    const img = I[galImg], boxes = [document.getElementById("gallery1"), document.getElementById("gallery2")];
+    boxes.forEach((x) => x.replaceChildren());
+    K.forEach(([name, k, txt], ki) => { const box = boxes[[5, 6, 7, 8].includes(ki) ? 1 : 0]; const card = document.createElement("div"); card.className = "card"; card.style.gap = "8px";
+      const c = document.createElement("canvas"); c.style.width = "min(100%, 150px)"; show(c, img, U.conv(img.x, img.w, img.h, k), k);
+      const t = document.createElement("div"); t.innerHTML = `<b style="font-size:13px">${name}</b> <span class="label">· sum ${+sumW(k).toFixed(3)}</span>${kText(txt)}`;
+      card.append(c, t); box.append(card); });
+  }
+  document.querySelectorAll(".imgBtns button").forEach((b) => b.onclick = () => { galImg = b.dataset.img;
+    document.querySelectorAll(".imgBtns button").forEach((x) => x.classList.toggle("on", x.dataset.img === galImg)); gallery(); });
+  gallery();
+
+  // ---------- the playground: 3 x 3, 5 x 5 or 7 x 7
+  const grid = document.getElementById("kgrid"), sizeSel = document.getElementById("ksize");
+  let N = 3, inputs = [];
+  const bino = [1, 4, 6, 4, 1];
+  const BIG = [
+    ["5×5 average", 5, Array(25).fill("1/25")],
+    ["5×5 Gaussian", 5, bino.flatMap((a) => bino.map((b) => `${a * b}/256`))],
+    ["5×5 Mexican hat", 5, ["0", "0", "-1", "0", "0", "0", "-1", "-2", "-1", "0", "-1", "-2", "16", "-2", "-1", "0", "-1", "-2", "-1", "0", "0", "0", "-1", "0", "0"]],
+    ["5×5 motion blur (left–right)", 5, Array(25).fill("0").map((v, k) => (Math.floor(k / 5) === 2 ? "1/5" : "0"))],
+    ["7×7 average", 7, Array(49).fill("1/49")],
+  ];
+  function buildGrid(n, keep) {
+    const oldN = N, old = keep ? inputs.map((x) => x.value) : null; N = n; sizeSel.value = n;
+    grid.style.gridTemplateColumns = `repeat(${n}, auto)`; grid.replaceChildren(); inputs = [];
+    for (let i = 0; i < n * n; i++) { const inp = document.createElement("input"); inp.id = "k" + i; inp.value = "0";
+      inp.style.width = n === 7 ? "2.9em" : n === 5 ? "3.2em" : "3.6em";
+      inp.setAttribute("aria-label", `weight ${Math.floor(i / n) + 1}, ${i % n + 1}`); inp.addEventListener("input", play); inputs.push(inp); grid.append(inp); }
+    if (old) { const m = oldN, off = (n - m) / 2;              // keep the old weights as typed, centred (or cropped)
+      for (let r = 0; r < m; r++) for (let c = 0; c < m; c++) { const rr = r + off, cc = c + off;
+        if (rr >= 0 && rr < n && cc >= 0 && cc < n) inputs[rr * n + cc].value = old[r * m + c]; } }
+  }
+  function readK() { return Array.from({ length: N }, (_, i) => Array.from({ length: N }, (_, j) => { const v = frac(inputs[N * i + j].value); return isFinite(v) ? v : 0; })); }
+  const preset = document.getElementById("preset");
+  K.forEach(([name], i) => { const o = document.createElement("option"); o.value = "s" + i; o.textContent = name; preset.append(o); });
+  BIG.forEach(([name], i) => { const o = document.createElement("option"); o.value = "b" + i; o.textContent = name; preset.append(o); });
+  const setPreset = (v) => {
+    if (v[0] === "b") { const [, n, txt] = BIG[+v.slice(1)]; buildGrid(n, false); txt.forEach((t, j) => { inputs[j].value = t; }); return; }
+    const txt = K[+v.slice(1)][2], off = (N - 3) / 2; inputs.forEach((x) => { x.value = "0"; });
+    txt.forEach((t, j) => { inputs[(Math.floor(j / 3) + off) * N + (j % 3) + off].value = t; });
+  };
+  function play() {
+    const k = readK();
+    const img = I[document.getElementById("playImg").value], n = +document.getElementById("reps").value;
+    let out = img.x; for (let t = 0; t < n; t++) out = U.conv(out, img.w, img.h, k);
+    U.drawImage(document.getElementById("playIn"), img.x, img.w, img.h, { vmin: 0, vmax: 1 });
+    show(document.getElementById("playOut"), img, out, k);
+    document.getElementById("ksum").innerHTML = `sum of weights <b>${+sumW(k).toFixed(3)}</b>`;
+    document.getElementById("repsOut").textContent = n + "×";
+    document.getElementById("playLabel").textContent = n === 1 ? "output" : `output after ${n} times`;
+  }
+  sizeSel.onchange = () => { buildGrid(+sizeSel.value, true); play(); };
+  preset.onchange = () => { setPreset(preset.value); play(); };
+  document.getElementById("reps").addEventListener("input", play);
+  document.getElementById("playImg").onchange = play;
+  buildGrid(3, false); preset.value = "s4"; setPreset("s4"); play();
+
+  // ---------- the quiz
+  const mystery = [8, 6, 4, 9], quiz = document.getElementById("quiz");
+  mystery.forEach((ki, n) => { const card = document.createElement("div"); card.className = "card"; card.style.gap = "8px";
+    const c = document.createElement("canvas"); c.style.width = "100%"; show(c, I.astronaut, U.conv(I.astronaut.x, 160, 160, K[ki][1]), K[ki][1]);
+    const sel = document.createElement("select"); sel.id = "quiz" + n; sel.setAttribute("aria-label", "which kernel, picture " + (n + 1));
+    sel.innerHTML = `<option value="">which kernel?</option>` + K.map(([name], i) => `<option value="${i}">${name}</option>`).join("");
+    const res = document.createElement("span"); res.className = "readout"; res.id = "quizRes" + n;
+    card.append(c, sel, res); quiz.append(card); });
+  document.getElementById("checkQuiz").onclick = () => { let right = 0;
+    mystery.forEach((ki, n) => { const v = document.getElementById("quiz" + n).value, ok = v !== "" && +v === ki; right += ok;
+      document.getElementById("quizRes" + n).textContent = v === "" ? "" : ok ? "✓ right" : "✗ not this one"; });
+    document.getElementById("quizOut").innerHTML = `<b>${right}</b> of 4 right`; };
+})();
+</script>
+
+</main>
+</body>
+</html>

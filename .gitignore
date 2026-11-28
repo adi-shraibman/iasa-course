@@ -1,0 +1,25 @@
+# Safety net: these must never be published, even if they're copied in by mistake.
+# (tools/publish.py refuses them anyway; this is the second lock.)
+*solution*
+*rubric*
+*_original*
+_build/
+_private/
+specifications*.md
+experiments/
+question_bank/
+arena/
+score.py
+firebase*.json
+*labels*
+*shapes_test*
+*teacher*
+
+# Jupyter and Python leftovers
+.ipynb_checkpoints/
+__pycache__/
+
+# Windows / OneDrive / Office leftovers
+desktop.ini
+Thumbs.db
+~$*

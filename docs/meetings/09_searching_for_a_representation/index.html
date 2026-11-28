@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meeting 9: the pages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="common.js"></script>
+</head>
+<body>
+<header class="topbar"><nav><a class="home" href="index.html">Meeting 9</a><a href="pca.html">PCA</a><a href="lda.html">LDA</a><a href="tsne.html">t-SNE</a><a href="representations.html">The representations</a><a href="convolutions.html">Convolutions</a></nav></header>
+<main>
+<div class="col">
+  <p class="eyebrow">Meeting 9 · searching for a representation</p>
+  <h1>The pages of meeting 9</h1>
+  <p class="lead">The notebook runs the experiments. These pages explain the tools behind them, with pictures you
+  can move: three ways of looking at data in two dimensions, the representations we tried on MNIST, and
+  convolutions, the oldest tool of image processing and the heart of CNNs.</p>
+  <p>Each page is a short set of slides, one screen each: move with the buttons at the bottom or the arrow
+  keys. A slide with "↓ go deeper" opens a few optional slides, for those who want the mathematics behind
+  it. Every page has riddles: try them before you open the hints, which come in steps, one at a time.</p>
+
+  <div class="cards">
+    <a class="card" href="pca.html"><p class="eyebrow">Looking</p><h3>PCA</h3>
+      <p>Project the data on the direction where it spreads the most. Turn the line yourself, and see why
+      the answer is an eigenvector.</p></a>
+    <a class="card" href="lda.html"><p class="eyebrow">Looking</p><h3>LDA</h3>
+      <p>Use the labels: find the direction that separates the classes best, which is often not the one
+      where the data spreads most.</p></a>
+    <a class="card" href="tsne.html"><p class="eyebrow">Looking</p><h3>t-SNE</h3>
+      <p>A non-linear map that keeps neighbours together. Watch it form, and learn what it must not be used
+      for.</p></a>
+    <a class="card" href="representations.html"><p class="eyebrow">Describing</p><h3>The representations</h3>
+      <p>Profiles, statistics, strokes, diagonals, the ink cloud, singular values: each one drawn on a
+      digit you choose, with its result.</p></a>
+    <a class="card" href="convolutions.html"><p class="eyebrow">Filtering</p><h3>Convolutions and kernels</h3>
+      <p>From scratch: slide a small table of weights over an image. Blur, sharpen, find edges, and design
+      your own kernel.</p></a>
+  </div>
+
+  <h2>How to use them</h2>
+  <p>Open them next to the notebook <code>09_searching_for_a_representation.ipynb</code>. PCA, LDA and t-SNE
+  belong to section 0 ("look before you work") and section 10 ("general tools"); the representations page
+  follows sections 1 to 9; convolutions are not in the notebook, and you will need them for the Shapes
+  project (<code>apply_filter</code> and <code>KERNELS</code> in <code>shape_tools.py</code>) and later for
+  CNNs.</p>
+  <p>The pages work offline, by opening the files in a browser. Only the fonts come from the internet.</p>
+</div>
+
+</main>
+</body>
+</html>
