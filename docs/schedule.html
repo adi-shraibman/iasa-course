@@ -50,6 +50,13 @@ ul.check > li:first-child { border-top: 0; }
 ul.check b { display: block; }
 ul.check ul { margin: 4px 0 0; padding-inline-start: 20px; color: var(--muted); font-size: 15.5px; }
 .note { margin-top: 20px; padding: 12px 16px; border-inline-start: 4px solid var(--accent); background: var(--surface); border-radius: 6px; }
+.prep { background: var(--surface); border: 1px solid var(--accent); border-radius: 10px; padding: 14px 16px; }
+.prep p { margin: 0 0 8px; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 4px 0 0 !important; }
+.btn { background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 8px 18px; border-radius: 99px; }
+ul.nb > li { display: flex; flex-wrap: wrap; gap: 2px 12px; align-items: baseline; }
+ul.nb b { display: inline; min-width: 11em; }
+.nbs { font-size: 15px; }
 @media (max-width: 520px) {
   ol.tl::before { inset-inline-start: 66px; }
   .tl li { grid-template-columns: 48px 22px minmax(0, 1fr); gap: 0 8px; }
@@ -98,6 +105,23 @@ ul.check ul { margin: 4px 0 0; padding-inline-start: 20px; color: var(--muted); 
         <li>בחירת תכונות ובניית תכונות חדשות</li>
         <li>למה ייצוג טוב הופך בעיה שקו ישר לא פותר לבעיה שהוא כן פותר</li>
       </ul></li>
+  </ul>
+
+  <h2>בדקו שאתם מוכנים</h2>
+  <div class="prep">
+    <p><b>מחברת בדיקה עצמית:</b> משימות קטנות עם בדיקה אוטומטית לכל אחד מהנושאים למעלה, ועשר שאלות בסגנון המבחן.
+    60–90 דקות, בלי ציון. אם פספסתם חלק, הקישורים למטה מחזירים לחומר.</p>
+    <p class="btns"><a class="btn" href="https://colab.research.google.com/github/adi-shraibman/iasa-course/blob/main/exam-prep/exam_prep_student.ipynb">פתיחה ב-Colab</a>
+    <a href="https://github.com/adi-shraibman/iasa-course/blob/main/exam-prep/exam_prep_student.ipynb">המחברת ב-GitHub</a></p>
+  </div>
+
+  <h2>חזרה לאימון: המחברות לכל נושא</h2>
+  <ul class="check nb">
+    <li><b>NumPy בלי לולאות</b><span class="nbs"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/notebooks/logistic-regression/03_from_scratch/03a_from_scratch_student.ipynb" dir="auto">03a, from scratch</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/exercises/01_knn/knn_exercise.pdf" dir="auto">תרגיל kNN</a></span></li>
+    <li><b>ה-sigmoid וההפסד</b><span class="nbs"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/notebooks/logistic-regression/01_intro/01a_model_and_loss_student.ipynb" dir="auto">01a, the model and the loss</a></span></li>
+    <li><b>הנגזרת ו-gradient descent</b><span class="nbs"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/notebooks/logistic-regression/03_from_scratch/03a_from_scratch_student.ipynb" dir="auto">03a, from scratch</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/notebooks/logistic-regression/03c_practice/03c_practice_2_student.ipynb" dir="auto">03c, practice 2</a></span></li>
+    <li><b>train, validation, test</b><span class="nbs"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/notebooks/logistic-regression/01_intro/01b_2d_evaluation_student.ipynb" dir="auto">01b, evaluation in 2D</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/notebooks/logistic-regression/02_real_data/02_real_data_student.ipynb" dir="auto">02, real data</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/05_project_shapes_student.ipynb" dir="auto">מפגש 05, פרויקט הצורות</a></span></li>
+    <li><b>ייצוג</b><span class="nbs"><a href="https://github.com/adi-shraibman/iasa-course/blob/main/notebooks/logistic-regression/04_polynomial_features/04_polynomial_features_student.ipynb" dir="auto">04, polynomial features</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/01_chessboard_student.ipynb" dir="auto">מפגש 01, לוח השחמט</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/meetings/09_searching_for_a_representation_student.ipynb" dir="auto">מפגש 09, חיפוש ייצוג</a></span></li>
   </ul>
 
   <p class="note">בעבודה מותר להיעזר בכל מה שעוזר לכם להבין, אבל ודאו שבסוף אתם באמת מבינים. בהצלחה!</p>

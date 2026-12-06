@@ -47,5 +47,6 @@ your changes. Keep each notebook in its folder, next to `data/` (and, for the Sh
 | `exercises/01_knn/knn_exercise.pdf` | k nearest neighbours |
 | `projects/01_shapes/shapes_project.pdf` | The Shapes project: the handout |
 | `projects/01_shapes/shapes_project.zip` | The Shapes project: everything you need, in one zip |
+| `exam-prep/exam_prep_student.ipynb` | Ready for the challenge? A self-check |
 
 `docs/` is the website; you don't need it to do the work.
