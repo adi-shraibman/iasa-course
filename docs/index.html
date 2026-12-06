@@ -48,6 +48,7 @@ ul.rows li:first-child { border-top: 0; }
 .num { font: 600 14px var(--font-mono); color: var(--mark); min-width: 2ch; }
 .t { font-weight: 600; flex: 1 1 220px; min-width: 0; }
 .links { font-size: 15px; color: var(--muted); }
+.t small { display: block; font-weight: 400; font-size: 15px; color: var(--muted); }
 .get { color: var(--muted); font-size: 15px; max-width: 70ch; }
 code { font: 14px var(--font-mono); background: var(--line); padding: 1px 5px; border-radius: 4px; }
 </style>
@@ -58,9 +59,12 @@ code { font: 14px var(--font-mono); background: var(--line); padding: 1px 5px; b
   <h1>The iasa course</h1>
   <p class="lead">Everything for the course in one place: the notebooks, the meetings with their
   pages, the exercises and the project.</p>
-  <p class="get" style="margin-top:14px"><b><a href="schedule.html" lang="he" dir="rtl">לוח זמנים: ההגשות והמבחן</a></b> · deadlines and the exam of the first part<br>
-  <b><a href="https://colab.research.google.com/github/adi-shraibman/iasa-course/blob/main/exam-prep/exam_prep_student.ipynb">Ready for the challenge? A self-check</a></b> · a notebook to see if you're ready
-  (<a href="https://github.com/adi-shraibman/iasa-course/blob/main/exam-prep/exam_prep_student.ipynb">on GitHub</a>)</p>
+
+  <h2>Coming up</h2>
+  <ul class="rows">
+    <li><span class="t"><span lang="he" dir="rtl">לוח זמנים: ההגשות והמבחן</span><small>Deadlines and the exam of the first part.</small></span><span class="links"><a href="schedule.html">the schedule</a></span></li>
+    <li><span class="t">Ready for the challenge? A self-check<small>A notebook to see if you're ready for the exam.</small></span><span class="links"><a href="https://colab.research.google.com/github/adi-shraibman/iasa-course/blob/main/exam-prep/exam_prep_student.ipynb">open in Colab</a> · <a href="https://github.com/adi-shraibman/iasa-course/blob/main/exam-prep/exam_prep_student.ipynb">on GitHub</a></span></li>
+  </ul>
 
   <h2>The notebooks</h2>
   <div class="cards">
